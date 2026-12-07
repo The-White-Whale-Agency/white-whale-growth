@@ -227,7 +227,7 @@ def cmd_gaps(args: Any) -> int:
     listed = {host(x.get("url") or x.get("domain") or "") for x in (st.load_json(state / "offsite.json", {}) or {}).get("entries", [])}
     gaps = [c for c in snap.get("cited_domains", []) if c["domain_type"] in ("directory", "association", "publisher", "lead_portal", "business")
             and c["domain"] not in listed and c["domain_type"] != "client"]
-    cli.emit(gaps, args, "Zitierte Quellen ohne Eintrag des Kunden (an twwa-offsite):\n" + "\n".join("  %s (%s, %dx)" % (g["domain"], g["domain_type"], g["count"]) for g in gaps[:15]))
+    cli.emit(gaps, args, "Zitierte Quellen ohne Eintrag des Kunden (an twwa-backlinks):\n" + "\n".join("  %s (%s, %dx)" % (g["domain"], g["domain_type"], g["count"]) for g in gaps[:15]))
     return cli.EXIT_OK
 
 

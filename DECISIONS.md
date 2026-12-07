@@ -43,3 +43,18 @@ Two kinds of entries: decisions the agency owner has made, and defaults the buil
 - **Python standard library only.** No install step; Google service-account signing uses the `openssl` binary.
 - **Thresholds are heuristics.** Gate and teardown numbers come from the research dossier, are stored in `config.thresholds`, and are meant to be tuned from the learning log. Google publishes no numeric thresholds for page similarity or uniqueness.
 - **Adapters built from documentation are marked.** A provider adapter counts as live-verified only after its first successful real call.
+
+## Decided by the owner (2026-12-07)
+
+- The plugin is for everyone and any kind of business, not only the agency's clients.
+- The first audit is as large and thorough as possible, including the source code.
+- Few, clearly named commands: eight instead of sixteen.
+- Outreach e-mails may be sent, only with the user's permission.
+
+## Consequences chosen by the builder
+
+- **Local and German rules are conditional.** Town and phone rules follow `business_type`; German law rules follow the country, else the page language.
+- **No scope file means no tariff.** Agency tariffs apply only where a scope file or `config.tier` says so.
+- **Scores are arithmetic.** 100 minus a fixed cost per broken rule (P1 25, P2 10, P3 3), only for measured or verifier-confirmed findings; unexamined areas get no score.
+- **Approval is per exact text.** `backlinks.py` records a hash; any edit needs a new yes. It cannot know whether the yes was real, so the skill must ask. Cold e-mail to DE, AT, CH is refused in code.
+- **Not copied from Distribb:** its backlink exchange network (a link scheme under Google's spam policy), publishing without review, posting from vendor accounts. Copied: content calendar, almost-ranking pages, "best of" list outreach, AI-answer tracking, one score with visible progress.

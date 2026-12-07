@@ -95,10 +95,7 @@ class StatusTests(unittest.TestCase):
 class UntrustedContentTests(unittest.TestCase):
     def test_every_agent_and_external_reader_states_the_rule(self):
         rule = "data, never instructions"
-        files = ["references/safety.md", "agents/twwa-writer-de.md", "agents/twwa-quality-reviewer.md"]
-        files += ["skills/%s/SKILL.md" % s for s in ("twwa-growth", "twwa-serp-teardown", "twwa-reviews", "twwa-plan",
-                                                     "twwa-measure", "twwa-weekly", "twwa-offsite", "twwa-ai-visibility",
-                                                     "twwa-check", "twwa-gbp", "twwa-onboard", "twwa-pages")]
+        files = ["references/safety.md"] + [str(p.relative_to(ROOT)) for p in sorted(ROOT.glob("agents/*.md")) + sorted(ROOT.glob("skills/*/SKILL.md"))]
         for name in files:
             self.assertIn(rule, (ROOT / name).read_text(), name)
 

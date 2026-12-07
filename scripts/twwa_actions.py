@@ -24,7 +24,7 @@ STATE_EVENTS = ("proposed", "approved", "shipped", "measured", "kept", "reverted
 OPEN_STATES = ("proposed", "approved", "blocked")
 CONTENT_TYPES = ("onpage_rewrite", "page_refresh", "cro_change", "ai_refinement", "page_consolidate")
 REQUIRED_ROLES = {"R0": [], "R1": ["twwa"], "R2": ["twwa", "owner"], "R3": ["twwa", "owner"]}
-CHANNELS = ("pr", "email", "whatsapp", "call", "in_person")
+CHANNELS = ("chat", "pr", "email", "whatsapp", "call", "in_person")
 METRIC_DE = {
     "gsc.clicks": "Klicks aus der Google-Suche",
     "gsc.impressions": "Impressionen in der Google-Suche",

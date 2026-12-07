@@ -33,10 +33,13 @@ import twwa_state  # noqa: E402
 SEARCH_BOTS = ["googlebot", "bingbot"]
 ANSWER_BOTS = ["oai-searchbot", "chatgpt-user", "perplexitybot", "claude-searchbot", "claude-user", "perplexity-user", "applebot"]
 TRAINING_BOTS = ["gptbot", "google-extended", "ccbot", "claudebot", "anthropic-ai", "applebot-extended", "bytespider", "meta-externalagent", "amazonbot", "cohere-ai"]
-CTA_RE = re.compile(r"\b(anrufen|jetzt anfragen|anfrage|angebot|termin|kontakt|schreiben sie|whatsapp|rückruf|beratung|jetzt buchen|anmelden)\b", re.IGNORECASE)
-SOURCE_FIELD_RE = re.compile(r"(wie haben sie uns gefunden|wie sind sie auf uns|aufmerksam geworden|woher kennen sie|\bquelle\b|gefunden über)", re.IGNORECASE)
+CTA_RE = re.compile(r"\b(anrufen|jetzt anfragen|anfrage|angebot|termin|kontakt|schreiben sie|whatsapp|rückruf|beratung|jetzt buchen|anmelden|"
+                    r"get started|start (?:free|now|your)|sign ?up|try (?:it )?(?:free|now)|buy|add to cart|order|book|contact|call|quote|demo|subscribe|download|"
+                    r"начать|купить|заказать|записаться|позвонить|оставить заявку|связаться|попробовать|скачать)\b", re.IGNORECASE)
+SOURCE_FIELD_RE = re.compile(r"(wie haben sie uns gefunden|wie sind sie auf uns|aufmerksam geworden|woher kennen sie|\bquelle\b|gefunden über|"
+                             r"how did you (?:hear|find)|where did you hear|как вы (?:о нас )?узнали|откуда вы о нас)", re.IGNORECASE)
 PHONE_IN_TEXT = re.compile(r"(?<!\d)(?:\+49[\s/()0-9\-]{8,}|0\d{2,5}\s*[/\-]?\s*\d[\d \-]{4,}\d)")
-LEGAL_PATH = re.compile(r"(impressum|datenschutz|privacy|agb|404|danke)", re.IGNORECASE)
+LEGAL_PATH = re.compile(r"(impressum|imprint|datenschutz|privacy|terms|cookie|agb|404|danke|thank)", re.IGNORECASE)
 INDEXNOW_KEY = re.compile(r"^[A-Za-z0-9\-]{8,128}$")
 SM_NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
@@ -79,7 +82,36 @@ class Ctx:
             self.findings.append(f)
 
     @property
+    def country(self) -> Optional[str]:
+        c = getattr(self.args, "country", None) or ((self.business or {}).get("address") or {}).get("country")
+        return c.upper() if c else None
+
+    @property
+    def business_type(self) -> Optional[str]:
+        return getattr(self.args, "type", None) or (self.business or {}).get("business_type")
+
+    @property
+    def local(self) -> bool:
+        """Does the town matter? Said outright by the type, otherwise true when a town is known."""
+        return self.business_type == "local" if self.business_type else bool(self.towns_known)
+
+    @property
+    def german_law(self) -> bool:
+        """The built-in legal rules are German and Austrian. Country first, then page language, then domain."""
+        if self.country:
+            return self.country in ("DE", "AT")
+        home = self.pages.get("/") or next(iter(self.pages.values()), None)
+        lang = (home["page"].lang or "").lower() if home else ""
+        if lang:
+            return lang.startswith("de")
+        return urllib.parse.urlsplit(self.site_url or "").netloc.lower().endswith((".de", ".at"))
+
+    @property
     def towns(self) -> List[str]:
+        return self.towns_known if not self.business_type or self.business_type == "local" else []
+
+    @property
+    def towns_known(self) -> List[str]:
         b = self.business or {}
         out = [t.get("town") for t in b.get("service_area") or [] if t.get("town")]
         c = (b.get("address") or {}).get("city")
@@ -295,6 +327,12 @@ def load_live(ctx: Ctx, start: str) -> None:
         ctx.slash = (ctx.det.get("astro") or {}).get("trailingSlash")
         load_vercel(ctx)
     _, rinfo = http.robots_for(base + "/", allow_private=allow_private)
+    if rinfo.get("status") is None and rinfo.get("error"):
+        # no answer at all: tell "cannot connect from here" apart from a site that has a problem
+        try:
+            http.fetch(start, allow_private=allow_private)
+        except http.FetchError as exc:
+            cli.die(cli.EXIT_REMOTE, "Could not fetch %s: %s" % (start, exc))
     ctx.robots = {"status": rinfo.get("status"), "text": rinfo.get("text") if (rinfo.get("status") or 500) < 400 else None,
                   "url": rinfo.get("url"), "error": rinfo.get("error"), "content_type": rinfo.get("content_type")}
     limit = int(getattr(ctx.args, "max_pages", None) or ctx.cfg["caps"]["crawl_pages"])
@@ -401,7 +439,8 @@ def ensure_business(ctx: Ctx) -> None:
                 imp = {"page": htmlx.parse(r.text, r.url), "url": r.url}
             except http.FetchError:
                 imp = None
-    if imp is not None:
+    # the inference reads German addresses; an imprint in another language is not a German business
+    if imp is not None and (imp["page"].lang or "de").lower().startswith("de"):
         ctx.business = infer_from_impressum(imp["page"], imp["url"])
         ctx.facts_source = "impressum (abgeleitet)"
         ctx.extra["impressum_text"] = imp["page"].full_text
@@ -446,7 +485,7 @@ def check_config(ctx: Ctx) -> None:
     if problems:
         ctx.add(F("tech.slash.policy_mismatch", "tech", "P2", "Uneinheitliche Slash-Regel",
                   "Die Regel für den Schrägstrich am URL-Ende ist nicht überall gleich: %s. Folge: interne 308-Sprünge oder doppelte URLs." % "; ".join(problems),
-                  evidence=dict(ev, snippet="; ".join(problems)), fix_hint="Set trailingSlash and build.format in astro.config and trailingSlash in vercel.json to one policy.",
+                  evidence=dict(ev, snippet="; ".join(problems)), fix_hint="Pick one trailing-slash policy for the framework and the host (Astro: trailingSlash, build.format; Vercel: trailingSlash).",
                   action_type="tech_fix"))
     if fmt == "file" and v.get("file") and v.get("cleanUrls") is not True:
         ctx.add(F("tech.config.clean_urls", "tech", "P2", "cleanUrls fehlt in vercel.json",
@@ -587,6 +626,8 @@ def service_terms(ctx: Ctx) -> List[str]:
 
 
 def page_town(ctx: Ctx, path: str) -> Optional[str]:
+    if not ctx.local:
+        return None
     for t in ctx.towns:
         if st.slugify(t) in path.lower():
             return t
@@ -616,11 +657,11 @@ def check_page(ctx: Ctx, info: Dict[str, Any], money: bool, titles: Dict[str, Li
         ctx.add(F("tech.robots.nofollow_money", "tech", "P2", "Wichtige Seite mit nofollow", "Meta robots enthält nofollow; interne Links werden nicht gewertet.",
                   evidence=dict(ev, snippet=page.robots), action_type="tech_fix"))
     if not page.lang:
-        ctx.add(F("tech.html.lang_missing", "tech", "P3", "Sprache der Seite fehlt", "`<html lang=\"de\">` fehlt.", evidence=dict(ev, snippet="<html>"), action_type="tech_fix"))
+        ctx.add(F("tech.html.lang_missing", "tech", "P3", "Sprache der Seite fehlt", "Das Attribut `lang` am `<html>`-Element fehlt.", evidence=dict(ev, snippet="<html>"), action_type="tech_fix"))
     # canonical
     if not page.canonicals:
         ctx.add(F("tech.canonical.missing", "tech", "P2", "Canonical fehlt", "%s hat kein `<link rel=\"canonical\">`. Ohne Canonical wählt Google selbst, und UTM-Varianten aus dem Unternehmensprofil können als eigene URLs zählen." % path,
-                  evidence=dict(ev, snippet="kein canonical"), fix_hint="Use SeoHead.astro from templates/site.", action_type="tech_fix"))
+                  evidence=dict(ev, snippet="kein canonical"), fix_hint="Give every page its own canonical link (Astro: templates/site/components/SeoHead.astro).", action_type="tech_fix"))
     else:
         if len(set(page.canonicals)) > 1:
             ctx.add(F("tech.canonical.multiple", "tech", "P2", "Mehrere Canonicals", "Die Seite nennt %d verschiedene Canonicals; Google ignoriert dann alle." % len(set(page.canonicals)),
@@ -716,10 +757,12 @@ def check_page(ctx: Ctx, info: Dict[str, Any], money: bool, titles: Dict[str, Li
                   "Eine reine Aufzählung von Orten (%s …) wertet Google als Keyword-Stuffing. Besser: Einsatzgebiet mit Anfahrtszeiten und Projekten, Orte gruppiert." % ", ".join(big[:5]),
                   evidence=dict(ev, snippet=", ".join(big[:10]), value=len(big)), fix_hint="Replace the list with a grouped service-area section.", action_type="onpage_rewrite"))
     # legal surface on the page
-    for f in legal_lint.page_findings(page, url, file, is_home=(path == "/"), cfg=ctx.cfg):
-        ctx.add(f)
+    if ctx.german_law:
+        for f in legal_lint.page_findings(page, url, file, is_home=(path == "/"), cfg=ctx.cfg):
+            ctx.add(f)
     # schema
-    for f in schema_gen.validate_page(page, ctx.business if ctx.facts_source == "business.json" else None, url, file, is_home=(path == "/")):
+    for f in schema_gen.validate_page(page, ctx.business if ctx.facts_source == "business.json" else None, url, file, is_home=(path == "/"),
+                                      local=ctx.local or not ctx.business_type):
         ctx.add(f)
     if money:
         check_conversion(ctx, info)
@@ -734,20 +777,22 @@ def check_conversion(ctx: Ctx, info: Dict[str, Any]) -> None:
     allowed |= {textde.norm_phone(x if isinstance(x, str) else (x or {}).get("number")) for x in b.get("tracking_numbers") or []}
     tels = [textde.norm_phone(t) for t in page.tel_links]
     shown = PHONE_IN_TEXT.findall(page.full_text)
-    if not tels:
+    if not tels and (ctx.local or shown):
         ctx.add(F("cro.phone.no_tel_link", "cro", "P2", "Telefonnummer nicht anklickbar",
                   ("Die Seite zeigt %s, aber ohne `tel:`-Link. Auf dem Handy ist Anrufen dann umständlich." % shown[0].strip()) if shown else "Auf der Seite gibt es keinen `tel:`-Link zum direkten Anrufen.",
                   evidence=dict(ev, snippet=shown[0].strip() if shown else "kein tel:-Link"), action_type="cro_change"))
-    elif allowed - {""}:
+    elif tels and allowed - {""}:
         wrong = sorted({t for t in tels if t not in allowed})
         if wrong:
             ctx.add(F("cro.phone.tel_mismatch", "cro", "P2", "Anruf-Link mit anderer Nummer", "tel:-Link auf %s, die Stammdaten nennen %s." % (", ".join(wrong), b.get("phone")),
                       evidence=dict(ev, snippet=wrong[0]), action_type="cro_change"))
-    if not page.wa_links and path == "/":
+    if ctx.local and not page.wa_links and path == "/":
         ctx.add(F("cro.whatsapp.missing", "cro", "info", "Kein WhatsApp-Link", "Ein einfacher wa.me-Link (ohne eingebettetes Widget) senkt die Hürde für Anfragen per Handy.",
                   evidence=dict(ev, snippet="kein wa.me-Link"), action_type="cro_change"))
     forms = [f for f in page.forms if any(fl.get("type") in ("text", "email", "tel", "textarea") for fl in f["fields"])]
-    if not forms:
+    if not forms and ctx.business_type in ("saas", "shop", "content", "online"):
+        pass  # these sell through sign-up or checkout buttons, which the first-screen rule covers
+    elif not forms:
         ctx.add(F("cro.form.missing", "cro", "P2", "Kein Anfrageformular", "%s hat kein Formular für Anfragen." % path, evidence=dict(ev, snippet="kein form"), action_type="cro_change"))
     else:
         f = forms[0]
@@ -873,7 +918,10 @@ def check_links(ctx: Ctx) -> Dict[str, Any]:
 
 def check_site_level(ctx: Ctx) -> None:
     pages = {p: i["page"] for p, i in ctx.pages.items()}
-    if "/" in pages:
+    if not ctx.german_law:
+        ctx.add(F("legal.country.not_checked", "legal", "info", "Rechtliche Pflichtangaben nicht geprüft",
+                  "Die eingebauten Rechtsregeln gelten für Deutschland und Österreich.", status="not_checked", action_type="tech_fix"))
+    if "/" in pages and ctx.german_law:
         for f in legal_lint.legal_links_findings(pages, "/"):
             f["evidence"]["url"] = ctx.url_of("/")
             ctx.add(f)
@@ -1172,6 +1220,8 @@ def build_parser() -> Any:
         sp.add_argument("--write-snapshot", dest="write_snapshot", action="store_true", help="write snapshots/<date>/site.json")
         sp.add_argument("--with-graph", dest="with_graph", action="store_true", help="include the link graph in --json output")
         sp.add_argument("--trade", help="trade word for title and H1 checks in prospect mode")
+        sp.add_argument("--country", help="two letter country of the business (default: business.json, else guessed from the language)")
+        sp.add_argument("--type", choices=("local", "online", "shop", "saas", "content"), help="what kind of business (default: business.json)")
 
     sp = cli.add_sub(subs, "dist", "audit a built dist folder")
     sp.add_argument("dir")

@@ -77,8 +77,9 @@ def read_scope(repo: Path, cfg: Optional[Dict[str, Any]] = None) -> Dict[str, An
     cfg = cfg or {}
     sf = find_scope_file(repo, cfg.get("scope_file"))
     if not sf:
-        tier = cfg.get("tier") if cfg.get("tier") in TIERS else "unknown"
-        return {"scope_file": None, "tier": tier, "heading": None, "exceptions": [], "tier_source": "config" if tier != "unknown" else "none"}
+        # no scope file and no configured tariff: nobody sells tariffs here, so nothing is limited by one
+        tier = cfg.get("tier") if cfg.get("tier") in TIERS else "open"
+        return {"scope_file": None, "tier": tier, "heading": None, "exceptions": [], "tier_source": "config" if tier != "open" else "none"}
     info = parse_scope_text(sf.read_text(encoding="utf-8", errors="replace"))
     info["scope_file"] = str(sf.relative_to(repo)) if str(sf).startswith(str(repo)) else str(sf)
     info["tier_source"] = "scope_file"
@@ -91,6 +92,9 @@ def scope_check(scope: Dict[str, Any], action_type: Optional[str], adds_page: bo
                 adds_dependency: Optional[List[str]] = None, adds_api_route: bool = False) -> Dict[str, Any]:
     """Answer whether an action fits the tier (spec 5.1). Unknown tier is treated as premium."""
     tier = scope.get("tier") or "unknown"
+    if tier == "open":
+        return {"tier": tier, "effective_tier": tier, "in_scope": True, "action_type": action_type, "reasons": [], "exceptions_used": [],
+                "reason": "No tariff is set for this project."}
     eff = "premium" if tier == "unknown" else tier
     approved = {e["name"] for e in scope.get("exceptions", [])}
     reasons: List[str] = []
@@ -402,7 +406,7 @@ def cmd_init(args: Any) -> int:
             cfg.setdefault("site", {})["default_branch"] = det["default_branch"]
         st.save_json(target / "config.json", cfg)
     out = {"state": str(target), "created": created, "kept": kept, "detected": det}
-    human = "State folder: %s\ncreated: %d files, kept: %d existing\ntier: %s (scope file: %s)\nNext: fill business.json (twwa-onboard), then: python3 scripts/twwa_state.py validate" % (
+    human = "State folder: %s\ncreated: %d files, kept: %d existing\ntier: %s (scope file: %s)\nNext: fill business.json (twwa-audit), then: python3 scripts/twwa_state.py validate" % (
         target, len(created), len(kept), det["tier"], det["scope_file"])
     cli.emit(out, args, human)
     return cli.EXIT_OK

@@ -45,7 +45,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "legal": {"signoff": False, "review_request_electronic": False, "referrer_capture": False},
     "owner_input": {"monthly_project_report": True},
     "outreach": {"send_mode": "draft_only", "_send_modes": "draft_only | client_sends | twwa_sends",
-                 "mandate": {"granted": False, "date": None, "by": None, "evidence": None}, "sender_signature_de": None},
+                 "mandate": {"granted": False, "date": None, "by": None, "evidence": None}, "sender_signature_de": None, "cold_email_countries": []},
     "ai_bots": {"training": "no_change"},
     "paid_ads": {"mode": "mention_only"},
     "data": {"pii": "never"},
@@ -63,6 +63,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "crawl_pages": 25,
         "competitor_pages": 8,
         "page_cooldown_days": 14,
+        "outreach_per_day": 10,
     },
     "thresholds": {
         "gates": {

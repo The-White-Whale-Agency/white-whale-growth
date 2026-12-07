@@ -61,7 +61,8 @@
       "by": null,
       "evidence": null
     },
-    "sender_signature_de": null
+    "sender_signature_de": null,
+    "cold_email_countries": []
   },
   "ai_bots": {
     "training": "no_change"
@@ -92,7 +93,8 @@
     "grid_keywords": 10,
     "crawl_pages": 25,
     "competitor_pages": 8,
-    "page_cooldown_days": 14
+    "page_cooldown_days": 14,
+    "outreach_per_day": 10
   },
   "thresholds": {
     "gates": {

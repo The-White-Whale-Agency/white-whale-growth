@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (2026-12-07)
+
+- **For any business and country.** Town, phone and WhatsApp rules apply to local businesses; German law rules to German and Austrian sites. English and Russian buttons and form questions are understood.
+- **Eight commands instead of sixteen:** `twwa-growth`, `twwa-audit`, `twwa-fix`, `twwa-content`, `twwa-backlinks`, `twwa-local`, `twwa-ai`, `twwa-progress`.
+- **A much bigger first audit:** new source-code scan (`code_scan.py`), whole-site crawl up to 500 pages, the project's own tests, four specialist reviewers and a skeptic, one scored report in English, German or Russian with progress since the last audit (`audit.py`).
+- **Backlinks:** `backlinks.py` qualifies pages that could mention you and guards outreach: nothing is sendable without the user's yes to that exact text.
+- Without a scope file the agency tariffs no longer limit anything.
+- An approval given in the conversation can be recorded (`--channel chat`).
+- Not yet run on a real project end to end with the reviewers.
+
 ## 0.2.0 (2026-12-04)
 
 - Planning is led by the model: `plan.py candidates` lists every possible action with its numbers, `plan.py decide` checks the pick against the hard rules and remembers it. `plan.py rank` is gone.

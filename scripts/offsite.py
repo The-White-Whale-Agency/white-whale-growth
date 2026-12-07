@@ -106,7 +106,7 @@ def lint(text: str) -> List[Dict[str, Any]]:
     return out
 
 
-# Legal channel rules for outreach in Germany (summary, not legal advice; references/outreach-law-de.md).
+# Legal channel rules for outreach in Germany (summary, not legal advice; skills/twwa-backlinks/references/outreach-law-de.md).
 # E-mail, messenger and contact forms used for advertising need prior express consent, also between businesses
 # (§ 7 Abs. 2 Nr. 2 UWG). Asking a third party to list or mention the client is advertising for the client.
 RELATIONSHIPS = {

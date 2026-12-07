@@ -17,7 +17,7 @@ Rejected by `legal_lint.py` (and the off-site lint) when found in drafts:
 - Pages made to a count, town lists, town-swap pages, self-published "best of" lists naming the client, pages or files made mainly to steer AI answers.
 - Unverifiable superlatives and guarantees ("bester", "Nr. 1", "garantiert").
 - Changes to Impressum, Datenschutz or consent texts without human legal sign-off.
-- Sending any e-mail or message, posting to any profile, submitting any form on a site TWWA does not control.
+- Sending any e-mail or message without the user's yes to that exact text (`backlinks.py verify` passes), bulk or automated sending, posting to any profile without an approved action, submitting forms on sites the user does not control.
 - Writing scope exception lines. Only the agency owner adds those, by hand, in the scope file; the plugin's approvals are JSON in `approvals/`.
 - Click bots, CTR manipulation, traffic bots or other fake engagement; scraping Google at scale against its terms. Rank, map and AI observations go through APIs and data providers, or a person looking at a result page.
 

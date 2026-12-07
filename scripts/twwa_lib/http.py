@@ -193,14 +193,14 @@ def make_ssl_context() -> ssl.SSLContext:
     "Install Certificates" script has run; then the system bundle (or certifi) is used. Verification is never switched off."""
     ctx = ssl.create_default_context()
     if ctx.cert_store_stats().get("x509_ca", 0) == 0:
-        cafile = pick_ca_file()
-        if cafile is None:
-            try:
-                import certifi  # type: ignore
-                cafile = certifi.where()
-            except ImportError:
-                cafile = None
-        if cafile:
+        # every bundle found, not just the first: an old system bundle can lack newer certificate authorities
+        files = [p for p in CA_FILE_CANDIDATES if os.path.isfile(p)]
+        try:
+            import certifi  # type: ignore
+            files.append(certifi.where())
+        except ImportError:
+            pass
+        for cafile in files:
             ctx.load_verify_locations(cafile=cafile)
     return ctx
 
@@ -233,7 +233,9 @@ def _one(url: str, method: str, headers: Dict[str, str], data: Optional[bytes], 
     except urllib.error.HTTPError as exc:
         resp = exc
     except (urllib.error.URLError, socket.timeout, ConnectionError, OSError) as exc:
-        raise FetchError("request failed for %s: %s" % (url, exc))
+        hint = (" (either the site's certificate is broken, or this computer's Python lacks the certificate authority: "
+                "run its 'Install Certificates' script)") if "CERTIFICATE_VERIFY_FAILED" in str(exc) else ""
+        raise FetchError("request failed for %s: %s%s" % (url, exc, hint))
     hdrs = Headers()
     for k, v in resp.headers.items():
         hdrs.add(k, v)

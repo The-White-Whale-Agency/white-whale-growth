@@ -1,6 +1,6 @@
 # State folder and configuration
 
-The per-client state lives in `.twwa-growth/` in the client repo root (override with `--state` or `TWWA_STATE_DIR`). It holds no personal data and no secrets. Create it with `twwa_state.py init --repo .`; init copies `templates/state/` and never overwrites an existing file.
+The per-client state lives in `.twwa-growth/` in the client repo root (override with `--state` or `TWWA_STATE_DIR`). It holds no secrets, and no personal data outside the git-ignored `out/`. Create it with `twwa_state.py init --repo .`; init copies `templates/state/` and never overwrites an existing file.
 
 ## Layout
 
@@ -20,7 +20,12 @@ The per-client state lives in `.twwa-growth/` in the client repo root (override 
 | `snapshots/<yyyy-mm-dd>/<source>.json` | normalised data pulls: `gsc`, `ga4`, `bing`, `gbp`, `psi`, `vercel`, `site`, `regression-baseline`, `regression`, `form-probe`, `keyword-volume`, `grid`, `ai-panel`, `leads` | each connector |
 | `reports/`, `proposals/` | German Markdown for the owner | report, propose `--as-proposal` |
 | `leads.jsonl`, `spend.jsonl` | lead records without personal data; paid-API ledger | leads, spend |
-| `out/` | exports and approval packets; git-ignored; the only place for HTML | packet, report |
+| `calendar.json` | content plan: `[{week, title, target_query, type, status, url}]` | `twwa-content` |
+| `backlinks.json` | link prospects, approvals and sent log (domains and hashes, no addresses) | `backlinks.py` |
+| `history/audit-<date>.json` | scores of every audit | `audit.py report` |
+| `out/audit/<date>/` | `raw.json`, specialist findings, `verdicts.json`, `summary.json`, `report.md`, `report.html` | `twwa-audit` |
+| `out/outreach/` | message drafts and found contact addresses (personal data) | `twwa-backlinks`, `backlinks.py` |
+| `out/` | everything above under it, exports, approval packets; git-ignored; the only place for HTML | |
 | `STOP` | kill switch: nothing ships, nothing spends | `twwa_actions.py stop` |
 
 Tier-guard compatibility (`twwa_state.py doctor`, exit 1 on a violation): no `.html` outside `out/`; no folder named `pages`, `app` or `routes`; no line that begins with the tier guard's approval marker; `out/` git-ignored.
@@ -36,7 +41,7 @@ Tier-guard compatibility (`twwa_state.py doctor`, exit 1 on a violation): no `.h
 
 | Key | Default | Meaning |
 |---|---|---|
-| `tier`, `scope_file`, `tier_guard` | detected | website tier; unknown is treated as premium |
+| `tier`, `scope_file`, `tier_guard` | detected | website tier; agency tariffs; without a scope file or setting there is no limit (`open`); a scope file that cannot be read is treated as premium |
 | `site.url`, `site.default_branch`, `site.money_pages`, `site.preview_hosts`, `site.dist_dir`, `site.build_command` | from detection, `["/"]` | audit and ship targets |
 | `exclusivity.offered` | `false` | `conflicts` only warns |
 | `guarantee.mode` | `"none"` | guarantee wording is linted out |
@@ -48,7 +53,9 @@ Tier-guard compatibility (`twwa_state.py doctor`, exit 1 on a violation): no `.h
 | `spend.monthly_cap_usd` | `0` | paid calls off until set |
 | `legal.signoff`, `legal.review_request_electronic`, `legal.referrer_capture` | `false` | legal switches |
 | `owner_input.monthly_project_report` | `true` | weekly loop flags a missing report |
-| `outreach.send_mode` | `"draft_only"` | nothing is sent |
+| `outreach.send_mode` | `"draft_only"` | German client outreach rules in `offsite.py` |
+| `outreach.cold_email_countries` | `[]` | countries the user has checked for unsolicited business e-mail; DE, AT, CH are refused anyway |
+| `caps.outreach_per_day` | `10` | messages per day |
 | `ai_bots.training` | `"no_change"` | training-bot rules untouched |
 | `paid_ads.mode` | `"mention_only"` | no campaign work |
 | `data.pii` | `"never"` | no personal data in state |

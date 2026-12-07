@@ -1,6 +1,6 @@
 {
   "name": "twwa",
-  "description": "The White Whale Agency plugins for client site growth.",
+  "description": "The White Whale Agency plugins for website growth.",
   "owner": {
     "name": "The White Whale Agency",
     "url": "https://thewhitewhaleagency.com"
@@ -9,7 +9,7 @@
     {
       "name": "twwa-growth",
       "source": "./",
-      "description": "Measured local growth for German SMB sites on Astro and Vercel."
+      "description": "Audit, fix and grow any website: search, AI answers, links, local."
     }
   ]
 }

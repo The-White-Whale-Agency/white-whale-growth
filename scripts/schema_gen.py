@@ -121,7 +121,8 @@ def _types(n: Dict[str, Any]) -> List[str]:
     return [x for x in (t if isinstance(t, list) else [t]) if isinstance(x, str)]
 
 
-def validate_page(page: htmlx.Page, b: Optional[Dict[str, Any]], url: str, file: Optional[str] = None, is_home: bool = False) -> List[Dict[str, Any]]:
+def validate_page(page: htmlx.Page, b: Optional[Dict[str, Any]], url: str, file: Optional[str] = None, is_home: bool = False,
+                  local: bool = True) -> List[Dict[str, Any]]:
     """Findings (section 4.3) for the JSON-LD of one page."""
     out: List[Dict[str, Any]] = []
     d = types_data()
@@ -134,10 +135,10 @@ def validate_page(page: htmlx.Page, b: Optional[Dict[str, Any]], url: str, file:
                                    evidence=dict(ev, snippet=e[:160]), action_type="tech_fix"))
     nodes = page.jsonld_nodes()
     lbs = [n for n in nodes if set(_types(n)) & lb_types]
-    if is_home and not lbs:
+    if is_home and local and not lbs:
         out.append(cli.finding("tech.schema.localbusiness_missing", "tech", "P2", "Kein LocalBusiness-Markup auf der Startseite",
                                "Die Startseite enthält keine strukturierten Daten zum Betrieb (Name, Adresse, Telefon, Öffnungszeiten). Sie helfen Google und KI-Systemen, den Betrieb eindeutig zuzuordnen.",
-                               evidence=dict(ev, snippet="Typen: %s" % (", ".join(page.schema_types()) or "keine")), fix_hint="Add LocalBusinessSchema from templates/site.",
+                               evidence=dict(ev, snippet="Typen: %s" % (", ".join(page.schema_types()) or "keine")), fix_hint="Add LocalBusiness structured data (Astro: templates/site/components/LocalBusinessSchema.astro).",
                                action_type="tech_fix"))
     for n in nodes:
         for t in _types(n):
@@ -218,7 +219,7 @@ def cmd_localbusiness(args: Any) -> int:
     state = st.require_state(args)
     b = st.load_business(state) or {}
     if not b.get("name"):
-        cli.die(cli.EXIT_USAGE, "business.json has no name; fill it first (twwa-onboard).")
+        cli.die(cli.EXIT_USAGE, "business.json has no name; fill it first (twwa-audit).")
     g = localbusiness_graph(b, args.description)
     _write(args, g)
     return cli.EXIT_OK

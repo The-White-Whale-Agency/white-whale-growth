@@ -1,6 +1,6 @@
 # Privacy Policy: twwa-growth
 
-Last updated: 3 December 2026
+Last updated: 7 December 2026
 
 twwa-growth is a plugin for Claude Code that runs on your own computer. This policy covers the plugin and its Google sign-in. It does not cover any website.
 
@@ -40,6 +40,8 @@ The plugin includes Google's official Analytics server (MCP) so that Claude can 
 
 - Sign-in tokens are files in `~/.config/twwa-growth/` on your computer (on Windows `%USERPROFILE%\.config\twwa-growth\`). The plugin does not encrypt them. Use disk encryption (FileVault, BitLocker) and two-step verification on your Google account.
 - Reports and snapshots are saved in the folder of the website project you work on.
+- Link outreach: contact addresses found on public pages, and your message drafts, are saved under `.twwa-growth/out/`, which is kept out of git. The log of sent messages stores the company domain and a short hash of the address. You are responsible for having a lawful reason to contact someone, and for deleting addresses you no longer need.
+- The audit reads your project's source files. Values that look like secret keys are shortened in its reports.
 - The lead log in that folder refuses names, email addresses, phone numbers and message texts.
 
 ## Who else receives data
@@ -57,7 +59,8 @@ The plugin includes Google's official Analytics server (MCP) so that Claude can 
 | Google PageSpeed Insights and Chrome UX Report | the addresses of the pages being measured |
 | Vercel | requests for your own project's web analytics |
 | Internet Archive (Wayback Machine) | a domain name, to look up its first archived date |
-| Websites being analysed (yours and competitors') | ordinary page requests from your computer, identified as twwa-growth |
+| Your own mail tool, only if you connect one and approve a message | that message and its recipient |
+| Websites being analysed (yours, competitors', pages that might mention you) | ordinary page requests from your computer, identified as twwa-growth |
 | GitHub, only if you set up the weekly run | the project files and the secrets you add there, under your GitHub account |
 
 The Google Analytics server is downloaded from the Python package index (PyPI) when it first starts.

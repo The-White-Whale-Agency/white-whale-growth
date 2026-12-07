@@ -169,6 +169,14 @@ def finding(
     }
 
 
+def finding_en(id: str, area: str, severity: str, title: str, detail: str, **kw: Any) -> Dict[str, Any]:
+    """The same validated record with language neutral keys ``title`` and ``detail`` (English text).
+    The report writer translates by rule id, so checks added after 0.2 do not have to be German."""
+    f = finding(id, area, severity, title, detail, **kw)
+    f["title"], f["detail"] = f.pop("title_de"), f.pop("detail_de")
+    return f
+
+
 def validate_finding(f: Dict[str, Any]) -> Dict[str, Any]:
     """Re-validate an existing finding dict (e.g. read from a snapshot)."""
     return finding(
