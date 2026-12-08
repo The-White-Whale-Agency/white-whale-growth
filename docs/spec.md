@@ -1,5 +1,7 @@
 # twwa-growth: specification
 
+**Historical document.** This is the specification of the first version (0.1, German local businesses, 16 skills). Since 0.3.0 the plugin is for any business and has 8 commands: see [`README.md`](../README.md) for what is true today, [`CHANGELOG.md`](../CHANGELOG.md) and [`DECISIONS.md`](../DECISIONS.md) for what changed.
+
 Status: build spec, 2026-11-16. Factual basis: `docs/research/` (dossier). Tool landscape: `docs/inventory/`.
 This file is the contract between components. Builders implement against it; where a builder needs to deviate, it records the deviation in its hand-back and the spec is updated.
 

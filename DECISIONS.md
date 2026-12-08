@@ -6,7 +6,7 @@ Two kinds of entries: decisions the agency owner has made, and defaults the buil
 
 | Topic | Decision | Where it shows |
 |---|---|---|
-| Goal | First place for the client's money queries in Google organic, the map pack and AI answers. Reviews and profile basics are table stakes, not the centre | SERP teardown drives planning (`/twwa-serp-teardown`, `/twwa-plan`) |
+| Goal | First place for the client's money queries in Google organic, the map pack and AI answers. Reviews and profile basics are table stakes, not the centre | SERP teardown drives planning (since 0.3.0 part of `/twwa-audit`) |
 | Pricing and packaging | None in the plugin. It is a capability TWWA includes in its tariffs | No price keys in config, no prices in proposals or reports |
 | Google Business Profile | Full integration for TWWA's own profile and every client profile where TWWA is owner or manager: read everything, write behind the approval gate | `gbp.py`, `config.gbp.mode: "auto"`, `config.gbp.writes: "approved"` |
 | Data vendors | No hardcoded vendor. A provider registry with a capability matrix; the best available provider is picked from the credentials present; a refresh step re-checks the market | `data/providers.json`, `providers.py` |
