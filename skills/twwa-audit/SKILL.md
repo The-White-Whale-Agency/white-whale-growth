@@ -15,9 +15,9 @@ This is the part that must be better than just asking. The difference: everythin
 
 ## 1. Know the business
 
-Read the repo and the site first (home, about, contact or imprint). Then ask only what you could not find, in one message, at most four questions: what is sold and to whom; where (town, country, worldwide); what counts as a win; competitors they know. If they do not answer, state your assumption and go on.
+Read the repo and the site first (home, about, contact or imprint). Then ask only what you could not find, in one message, at most four questions: what is sold and to whom; where (town, country, worldwide); what counts as a win and what else matters to them on the site; competitors they know. If they do not answer, state your assumption and go on.
 
-In a project folder the user owns: `twwa_state.py init --repo .` (never overwrites), then fill `.twwa-growth/business.json`, including `business_type` (`local`, `online`, `shop`, `saas`, `content`) and `address.country`. Unknown stays `null`. Astro on Vercel also: `twwa_state.py detect --repo . --write`.
+In a project folder the user owns: `twwa_state.py init --repo .` (never overwrites), then fill `.twwa-growth/business.json`, including `business_type` (`local`, `online`, `shop`, `saas`, `content`), `address.country`, `goals` (what the client asked for, in their words) and the profiles they have (LinkedIn, YouTube, Instagram). Unknown stays `null`. Astro on Vercel also: `twwa_state.py detect --repo . --write`.
 
 **Google data:** `google_login.py status`. If not signed in, offer it once with what it adds (real searches, real visitors). Signed in: `google_connect.py discover --write`, `gsc.py snapshot`, `ga4.py snapshot`. Skipping is fine.
 
@@ -64,7 +64,7 @@ Write `summary.json`:
  "tests": [{"command": "", "result": "passed | failed", "note": ""}]}
 ```
 
-- **At most five actions.** Order: what stops people finding or contacting the business; then what closes the gap to the winners; then speed and trust. Each is concrete enough to do today.
+- **At most five actions.** Order: what stops people finding or contacting the business (layer 1 and 4); then what closes the gap to the winners (layers 2 and 3); then the client's own goals and speed and trust. Each names its layer and principle, and is concrete enough to do today.
 - Individual to this business. If something generic does not apply to them, leave it out.
 - The calendar holds only topics they have something real to say about, 4 to 12 weeks, from `market.json`.
 - `texts.json` for rule texts that are not in the report language (`to_translate` from step 5): `{"<rule id>": {"title": "", "detail": ""}}`, plain words for an owner.

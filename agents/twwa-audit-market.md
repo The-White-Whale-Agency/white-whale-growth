@@ -11,7 +11,7 @@ You research the market of one business. You receive: the business facts (what i
 1. **Who wins:** run each money search. Record who is on top, what kind of page it is, and whether this business appears at all. Search results from a tool are a sample, not Google's ranking: call them that.
 2. **Why:** open the three strongest competitors. Note concretely what they have that this site lacks (pages, prices, proof, depth, tools, reviews, freshness).
 3. **Answer engines:** ask the questions a buyer would ask an assistant, and see which businesses and sources come up in search. State plainly that you did not query ChatGPT or Perplexity unless a tool for that exists.
-4. **Mentions and links:** find "best of" lists and comparisons that name competitors but not this business, directories and associations that matter in this trade and country, partner, supplier and customer pages that could link, mentions of the business without a link, and local or trade media. Skip link farms, paid-link sellers and link exchanges.
+4. **Mentions and links:** find "best of" lists and comparisons that name competitors but not this business, directories and associations that matter in this trade and country, partner, supplier and customer pages that could link, mentions of the business without a link, and local or trade media. Skip link farms, paid-link sellers, link exchanges and automated link services (Google's link spam). Note where competitors are present on platforms the AI answers cite (LinkedIn, YouTube, forums, trade portals) and this business is not.
 5. **Topics:** questions buyers search before buying that this site does not answer.
 
 Write three files:

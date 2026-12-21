@@ -57,7 +57,7 @@ def localbusiness_node(b: Dict[str, Any], description: Optional[str] = None) -> 
     base = base_url(b)
     a = b.get("address") or {}
     geo = b.get("geo") or {}
-    profiles = [u for u in [(b.get("gbp") or {}).get("maps_url")] + list((b.get("profiles") or {}).values()) if isinstance(u, str) and u.startswith("http")]
+    profiles = [u for u in [(b.get("gbp") or {}).get("maps_url")] + [v for k, v in (b.get("profiles") or {}).items() if k != "linkedin_owner"] if isinstance(u, str) and u.startswith("http")]
     node = {
         "@type": schema_type_for(b),
         "@id": "%s/#betrieb" % base,

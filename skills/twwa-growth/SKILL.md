@@ -13,6 +13,15 @@ Talk to the user in their language, in plain words. No jargon they did not use f
 
 One door to everything. The user never needs to know the other commands.
 
+## What this plugin does
+
+It optimises a website. SEO, GEO, AEO, SXO are names for parts of that one job; do not sell or split them. Goals in this order:
+
+1. **Be found organically**: Google results, Google's AI answers, maps, other AI assistants (ChatGPT, Copilot, Perplexity, Gemini).
+2. **What the client cares about on the site**: enquiries, sales, speed, ease of use, anything they asked for (`business.json` → `goals`).
+
+Every task belongs to one layer: 1 access (can search read and show it), 2 best answer (is this the most useful page), 3 known (do other sites, platforms and maps know the business), 4 convert (does a visitor become a customer), 5 measure (did it work, and how do we know). Name the layer when you propose a task. Rules and evidence: `../../references/principles.md` (P0 to P30, each with its source and date).
+
 ## What to do
 
 1. Look: is there a `.twwa-growth/` folder here? `twwa_state.py status` if so. A `STOP` file means: say why and stop.
@@ -41,7 +50,9 @@ A bakery, an online shop, a SaaS tool and a law firm do not get the same list. D
 - Publish, merge, post or send anything the user has not seen and said yes to.
 - Estimate a number that was not measured. Say "not checked".
 - Promise a ranking, a position or a number of customers.
-- Link exchanges, paid links without `rel="sponsored"`, review incentives, copies of one page per town, content made to a quota, bots.
+- Anything Google's spam policies name (P16, P22): link exchanges, paid links or paid articles without `rel="sponsored"`, links from automated services, keyword-stuffed anchors, pages for every town or every wording of a question, lists of towns written for search, review incentives, fake mentions, content made to a quota, bots.
+
+Few strong pages beat many weak ones: a weak page drags the whole site (P20). Earned links from real sites have no upper limit (P22).
 
 Before any write: `../../references/safety.md`.
 

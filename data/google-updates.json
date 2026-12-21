@@ -1,0 +1,110 @@
+{
+  "_source": "https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history (dates US/Pacific, release to completion; checked 2026-12-21). 'start' is the dashboard incident start, which for some updates is the pre-announcement; 'end' is start plus the listed duration, rounded.",
+  "data_anomalies": [
+    {
+      "id": "gsc-impressions-logging-2025",
+      "start": "2025-05-13",
+      "end": "2026-04-27",
+      "metrics": [
+        "impressions",
+        "ctr",
+        "position"
+      ],
+      "note": "Search Console over-reported impressions; clicks were correct; history not corrected",
+      "source": "https://www.seroundtable.com/google-search-console-fix-data-logging-issue-41260.html"
+    }
+  ],
+  "updates": [
+    {
+      "name": "March 2025 core update",
+      "type": "core",
+      "start": "2025-03-13",
+      "end": "2025-03-27"
+    },
+    {
+      "name": "June 2025 core update",
+      "type": "core",
+      "start": "2025-06-30",
+      "end": "2025-07-17"
+    },
+    {
+      "name": "August 2025 spam update",
+      "type": "spam",
+      "start": "2025-08-26",
+      "end": "2025-09-22"
+    },
+    {
+      "name": "December 2025 core update",
+      "type": "core",
+      "start": "2025-12-11",
+      "end": "2025-12-29"
+    },
+    {
+      "name": "February 2026 Discover update",
+      "type": "discover",
+      "start": "2026-02-05",
+      "end": "2026-02-27"
+    },
+    {
+      "name": "March 2026 spam update",
+      "type": "spam",
+      "start": "2026-03-24",
+      "end": "2026-03-25"
+    },
+    {
+      "name": "March 2026 core update",
+      "type": "core",
+      "start": "2026-03-27",
+      "end": "2026-04-08"
+    },
+    {
+      "name": "May 2026 core update",
+      "type": "core",
+      "start": "2026-05-21",
+      "end": "2026-06-02"
+    },
+    {
+      "name": "June 2026 spam update",
+      "type": "spam",
+      "start": "2026-06-24",
+      "end": "2026-06-26"
+    },
+    {
+      "name": "August 2026 spam update",
+      "type": "spam",
+      "start": "2026-08-18",
+      "end": "2026-08-21"
+    },
+    {
+      "name": "September 2026 spam update",
+      "type": "spam",
+      "start": "2026-09-24",
+      "end": "2026-10-08"
+    },
+    {
+      "name": "November 2026 core update",
+      "type": "core",
+      "start": "2026-11-10",
+      "end": "2026-11-24"
+    },
+    {
+      "name": "December 2026 core update",
+      "type": "core",
+      "start": "2026-12-02",
+      "end": "2026-12-18"
+    },
+    {
+      "name": "December 2026 spam update",
+      "type": "spam",
+      "start": "2026-12-08",
+      "end": "2026-12-09"
+    }
+  ],
+  "announced": [
+    {
+      "name": "January 2027 core update",
+      "type": "core",
+      "announced": "2026-12-16"
+    }
+  ]
+}

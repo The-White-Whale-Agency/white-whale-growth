@@ -25,8 +25,9 @@
   "credentials": [],
   "memberships": [],
   "gbp": {"place_id": null, "maps_url": null, "primary_category": null, "secondary_categories": [], "role_twwa": null},
-  "profiles": {"bing_places": null, "apple_business": null, "dasoertliche": null, "gelbeseiten": null, "elf880": null, "werkenntdenbesten": null},
+  "profiles": {"bing_places": null, "apple_business": null, "dasoertliche": null, "gelbeseiten": null, "elf880": null, "werkenntdenbesten": null, "linkedin_company": null, "linkedin_owner": null, "youtube": null, "instagram": null},
   "legal": {"chamber": null, "register": null, "vat_id": null, "profession_rules": null},
   "voice": {"address": "Sie", "regional_terms": []},
+  "goals": [],
   "capacity": {"wanted_jobs_per_month": null, "avg_job_value_eur": null, "close_rate": null}
 }

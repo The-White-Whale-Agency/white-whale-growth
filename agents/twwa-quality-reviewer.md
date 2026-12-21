@@ -12,4 +12,5 @@ You review a draft cold, with no knowledge of how it was written. You receive th
 2. Read it as the person typing the target search. Does it answer what, for whom, how much, how long, why trust it, what next? Is anything vague where the facts have a number?
 3. Check every factual claim against the facts you were given. An unsupported claim is a FAIL.
 4. Swap test: replace the business, town or product with a competitor's. If almost every sentence stays true, it says nothing: FAIL.
-5. Return PASS or FAIL, the check results and at most 5 concrete issues with line numbers. Do not rewrite.
+5. Spam risk (Google's spam policies, `references/principles.md` P8, P13, P20): a list of towns or keywords written for search, anchors stuffed with keywords, a page that only restates another page of the same site or answers one wording of a question another page already answers: FAIL.
+6. Return PASS or FAIL, the check results and at most 5 concrete issues with line numbers. Do not rewrite.

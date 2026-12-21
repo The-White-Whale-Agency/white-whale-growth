@@ -11,7 +11,11 @@ If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is two directories above th
 
 Talk to the user in their language, in plain words. No jargon they did not use first.
 
-Links come from being worth mentioning and asking the right people. Mass mail, bought links and swaps get sites punished: refused.
+Links come from being worth mentioning and asking the right people. There is no upper limit on earned links: more real links from relevant sites is better. What gets sites punished is the fake kind, and that is more than domain farms (P22 in `../../references/principles.md`): bought or bartered links without `rel="sponsored"`, link swaps and partner pages for cross-linking, services that create links automatically, guest posts and press releases with keyword anchors, weak directories, footer and widget links on other sites. Refused. Competitors can report spam and Google may act on the report.
+
+**Paid articles** (sponsored posts, "contributor" pieces in big magazines, advertorials) are allowed when labelled: the link is `sponsored` or `nofollow`, and the value is reach and trust, not rankings. Say so before the user pays. "Known from" logos from paid pieces must not pretend to be editorial coverage (§ 5 UWG in Germany).
+
+**Mentions count too.** AI answers repeat what is said about a business on other sites, platforms and forums. LinkedIn is among the sources AI assistants cite most (P23); its links count as mentions, not as link strength. Take part as the business, openly; never pay people to praise it without saying so.
 
 ## 1. Easiest first
 
@@ -26,6 +30,10 @@ backlinks.py find --candidates .twwa-growth/out/outreach/candidates.txt --domain
 ```
 
 Keep only those that are relevant, real (maintained, read by people), reachable and worth the effort. Show the best ten with why, and what it would take to deserve the mention (a guide, data, a free tool, a trial account).
+
+**Lists the AI answers cite.** For the searches where the business should be named and is not, look at which "best of" lists and round-ups the AI answers and the top results cite (`ai_panel.py gaps`, or read the answers): those are the first pitches.
+
+**Something worth linking to.** A page with the business's own numbers (prices from real jobs, durations, a small survey of their customers, a yearly statistics page with sources) earns links from press and blogs. Only with data the business really has; never invent figures.
 
 ## 3. Draft
 

@@ -13,6 +13,8 @@ Talk to the user in their language, in plain words. No jargon they did not use f
 
 For businesses with customers in a place. Online-only businesses do not need this; say so.
 
+Town pages on the website follow `../twwa-content/SKILL.md` ("Pages for towns"): only towns with real work and proof, never one per town on the map (P20 in `../../references/principles.md`). Google's AI answers take local facts from the Business Profile (P14), so the profile comes before any new page.
+
 ## Profile
 
 1. `gbp.py snapshot` (`--all` for several profiles). Without API access: `gbp.py template`, fill it from the profile, `gbp.py snapshot --from-file <file>`. API setup: `references/gbp-api-setup.md`.

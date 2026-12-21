@@ -11,8 +11,13 @@
 
 - A 5xx on robots.txt makes Google treat the site as blocked: P1.
 - Search crawlers (Googlebot, Bingbot) and search or answer crawlers (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User, Applebot) must not be blocked. A block is a finding.
-- Training crawlers (GPTBot, Google-Extended, CCBot, ClaudeBot, Applebot-Extended and others) are a client decision in `config.ai_bots.training`. The audit reports their rules and does not judge them.
+- Training crawlers (GPTBot, CCBot, ClaudeBot, Applebot-Extended and others) are a client decision in `config.ai_bots.training`. The audit reports their rules and does not judge them.
+- `Google-Extended` is a token, not a crawler. Blocking it does not touch Google Search, but it also removes the site from grounding in the Gemini app (P5). Say that before the client decides; default is not to block it.
+- From 2027 Google plans to read the shared token `User-agent: __usage_ai-training` (a training opt-out for all providers that support it). It is about training, not search.
+- `Google-Agent` (acts for a user, for example to book or buy) is not blocked when the business wants orders or bookings from agents.
+- Search Console → Settings → "Search generative AI control" must allow the site, or it cannot appear in AI Overviews and AI Mode. The audit cannot read this setting; ask the user to check it.
 - `Disallow: /api/` is fine; the form handler has nothing to index.
+- Removed pages answer 404 or 410 and leave the sitemap. Never redirect them all to the home page and never block them in robots.txt.
 
 ## Google
 

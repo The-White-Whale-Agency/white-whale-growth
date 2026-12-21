@@ -11,7 +11,25 @@ If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is two directories above th
 
 Talk to the user in their language, in plain words. No jargon they did not use first.
 
-A page exists because someone searches for it and this business has something true to say. Never to reach a number.
+A page exists because someone searches for it and this business has something true to say. Never to reach a number. Few strong pages beat many weak ones (P20 in `../../references/principles.md`).
+
+## Searches: from single words to sentences (P7)
+
+A single word (`Dachdecker`, `SEO`) is a topic, never the target of a page. People type two to four words, and whole sentences to AI assistants.
+
+1. Collect the single topic words: service or product, problem, place, words for price and time.
+2. Build the phrases and full questions customers really use from them, and check each against Search Console queries (`opportunities.py detect` lists long and question queries), search suggestions and the questions the user hears.
+3. Group by need: one need = one strong page. All its phrases and questions are answered inside that page (sections, plain answers in the text), not on separate pages. Google understands synonyms; chasing every wording is scaled content (P8).
+
+Keyword list: `.twwa-growth/keywords.json` (clusters with their phrases and questions).
+
+## Pages for towns
+
+Only where the business has real work and proof in that town (projects, photos, times, people): page gates B, C and D (`../../references/gates.md`). Usually one to five towns, not one per town on the map. The rest of the service area is named once, in a sentence, on the service page; never a list of towns written for search.
+
+## Non-commodity, or nothing (P3)
+
+Before writing, name what this page has that a summary of the web does not: a project, a number, a photo, a test, an opinion from the person who does the work. None of these = do not write it yet; ask the user for it. Put own photos and short videos next to the text they show, with a descriptive alt (P21).
 
 ## The plan
 
