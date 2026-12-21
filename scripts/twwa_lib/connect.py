@@ -57,3 +57,21 @@ def write_snapshot(state: Any, source: str, payload: Dict[str, Any], origin: str
     path = st.snapshot_dir(state) / ("%s.json" % source)
     st.save_json(path, snap)
     return str(path)
+
+
+def google_calendar() -> Dict[str, Any]:
+    """data/google-updates.json: ranking updates and known Search Console data faults (kept by the monthly review)."""
+    from . import spend
+    return st.load_json(spend.DATA_DIR / "google-updates.json", {}) or {}
+
+
+def window_warnings(start: str, end: str, metrics: Optional[list] = None) -> list:
+    """Known data faults and ranking updates that overlap [start, end] (ISO dates). Each: {kind, id/name, start, end, note}."""
+    cal, out = google_calendar(), []
+    for a in cal.get("data_anomalies", []):
+        if a["start"] <= end and a["end"] >= start and (not metrics or set(metrics) & set(a.get("metrics", []))):
+            out.append({"kind": "data_fault", "id": a["id"], "start": a["start"], "end": a["end"], "metrics": a.get("metrics"), "note": a.get("note")})
+    for u in cal.get("updates", []):
+        if u.get("start") and u["start"] <= end and (u.get("end") or u["start"]) >= start:
+            out.append({"kind": "google_update", "id": u["name"], "type": u.get("type"), "start": u["start"], "end": u.get("end")})
+    return out

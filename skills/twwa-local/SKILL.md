@@ -17,10 +17,10 @@ Town pages on the website follow `../twwa-content/SKILL.md` ("Pages for towns"):
 
 ## Profile
 
-1. `gbp.py snapshot` (`--all` for several profiles). Without API access: `gbp.py template`, fill it from the profile, `gbp.py snapshot --from-file <file>`. API setup: `references/gbp-api-setup.md`.
+1. `gbp.py template`, fill it from the profile with the user, `gbp.py snapshot --from-file <file>` (the normal way; the plugin has no Google login). Only if the user already has Business Profile API access: `gbp.py snapshot` (`--all` for several profiles). Both: `references/gbp-api-setup.md`.
 2. `gbp.py audit` and `gbp.py lint` (risk of suspension). Before suggesting any change to name, category or address: `references/suspension.md`.
 3. Fix what matters: primary category, services, hours, description, photos. Posts help customers, not ranking.
-4. Writing through the API only for an approved action (see `twwa-fix`, step 4): `gbp.py reply`, `gbp.py post`, `gbp.py update`, dry run first, then `--execute`; `gbp.py pacing` before. Name, address and pin are edited by a human, never by a script.
+4. Changes only for an approved action (see `twwa-fix`, step 4): `gbp.py reply`, `gbp.py post`, `gbp.py update` as a dry run, which checks the text and prints it; `gbp.py pacing` before. The user pastes it into the profile and you log it with `twwa_actions.py ship <id> --by-human`. `--execute` only with API access. Name, address and pin are edited by a human, never by a script.
 
 ## Reviews
 

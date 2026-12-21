@@ -19,7 +19,7 @@ Read the repo and the site first (home, about, contact or imprint). Then ask onl
 
 In a project folder the user owns: `twwa_state.py init --repo .` (never overwrites), then fill `.twwa-growth/business.json`, including `business_type` (`local`, `online`, `shop`, `saas`, `content`), `address.country`, `goals` (what the client asked for, in their words) and the profiles they have (LinkedIn, YouTube, Instagram). Unknown stays `null`. Astro on Vercel also: `twwa_state.py detect --repo . --write`.
 
-**Google data:** `google_login.py status`. If not signed in, offer it once with what it adds (real searches, real visitors). Signed in: `google_connect.py discover --write`, `gsc.py snapshot`, `ga4.py snapshot`. Skipping is fine.
+**Google data:** a Search Console or Analytics connector in the session: ask once whether you may read the client's property with it, then `gsc.py snapshot --from-json` and `ga4.py snapshot --from-json`. None: offer the Search Console export (`gsc.py snapshot --from-csv`), with what it adds (real searches, real clicks). Steps: `../../references/google-access.md`. Skipping is fine; the report says "nicht geprüft".
 
 ## 2. Measure everything
 

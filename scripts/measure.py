@@ -3,6 +3,8 @@
 and queries plus a control set (untouched pages with similar impressions). At window end: difference in
 differences on clicks and impressions, position change on targeted queries, leads on affected pages. Small data
 or a control that moved more than the treatment gives "inconclusive" ("noch zu früh" / "zu wenig Daten").
+Google updates and known Search Console data faults between the two windows (data/google-updates.json) lower
+the confidence and are named in the verdict (principle P29); across the impressions fault only clicks are compared.
 Every verdict is also written to the agency learning log."""
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
+from twwa_lib import cli, connect, state as st  # noqa: E402
 from twwa_lib.stats import diff_in_diff  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -77,10 +79,18 @@ def evaluate(state: Path, a: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, A
         ca = {"clicks": sum(r["clicks"] for r in a_rows if (r.get("query") or "").lower() not in (qs or [])),
               "impressions": sum(r["impressions"] for r in a_rows if (r.get("query") or "").lower() not in (qs or []))}
     metric = "clicks" if (a.get("primary_metric") or "gsc.clicks").endswith("clicks") else "impressions"
+    span_start = (before[-1].get("range") or {}).get("start") or (shipped - _dt.timedelta(days=28)).isoformat()
+    span_end = (after[-1].get("range") or {}).get("end") or st.today()
+    warns = connect.window_warnings(span_start, span_end)
+    faults = [w for w in warns if w["kind"] == "data_fault" and "impressions" in (w.get("metrics") or [])]
+    if metric == "impressions" and faults:
+        metric = "clicks"  # impressions are not comparable across the Search Console logging fault
+    updates = [w["id"] for w in warns if w["kind"] == "google_update"]
     did = diff_in_diff(tb[metric], ta[metric], cb.get(metric, 0), ca.get(metric, 0))
     m = cfg["thresholds"].get("measure", {})
     min_imp = m.get("min_verdict_impressions", 100)
-    data = {"treatment": {"before": tb, "after": ta}, "control": {"before": cb, "after": ca, "pages": ctrl}, "did": did, "metric": metric}
+    data = {"treatment": {"before": tb, "after": ta}, "control": {"before": cb, "after": ca, "pages": ctrl}, "did": did, "metric": metric,
+            "warnings": warns}
     ctrl_move = abs(did.get("ctrl_pct") or 0)
     treat_move = abs(did.get("treat_pct") or 0)
     if ta["impressions"] < min_imp or tb["impressions"] < min_imp / 2:
@@ -91,6 +101,8 @@ def evaluate(state: Path, a: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, A
     eff = did.get("did_pct")
     did["effect"] = eff
     conf = "low" if single else ("medium" if ta["impressions"] < 1000 else "high")
+    if updates:
+        conf = {"high": "medium", "medium": "low"}.get(conf, conf)
     if eff is None:
         return {"verdict": "inconclusive", "confidence": "low", "data": data, "text_de": "keine Basis für den Vergleich"}
     win_t = m.get("win_effect_pct", PCT_WIN)
@@ -101,7 +113,8 @@ def evaluate(state: Path, a: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, A
     return {"verdict": verdict, "confidence": conf, "data": data,
             "text_de": "%s %s: %d -> %d (Kontrolle %+.0f %%)%s" % ({"win": "Gewinn", "loss": "Verlust", "neutral": "neutral"}[verdict],
                                                               "Klicks" if metric == "clicks" else "Impressionen", tb[metric], ta[metric],
-                                                              (did.get("ctrl_pct") or 0) * PCT_SCALE, pos_txt)}
+                                                              (did.get("ctrl_pct") or 0) * PCT_SCALE, pos_txt)
+            + ("; Google-Update im Zeitraum (%s): Ergebnis vorsichtig lesen" % ", ".join(updates) if updates else "")}
 
 
 def cmd_evaluate(args: Any) -> int:

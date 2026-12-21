@@ -1,166 +1,152 @@
-"""Tests for the Google login, GA4 snapshot, property discovery and the GA4 opportunity detectors (no network)."""
+"""Google data without a Google login of our own: connector and export imports, warnings, GA4 normalising (no network)."""
 from __future__ import annotations
 
-import base64
-import contextlib
-import hashlib
-import io
+import csv
 import json
 import os
 import shutil
-import stat
-import sys
 import tempfile
-import threading
-import time
 import unittest
-import urllib.request
 from argparse import Namespace
-from http.server import HTTPServer
 from pathlib import Path
 from unittest import mock
 
 import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import ga4
-import ga4_mcp
-import google_connect
-import google_login
+import gsc
 import opportunities
-from twwa_lib import google_auth, http, state as st
+from twwa_lib import connect, google_auth, http, state as st
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
-class LoginTests(unittest.TestCase):
-    def test_pkce_pair_is_s256(self):
-        v, c = google_login.pkce_pair()
-        expect = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
-        self.assertEqual(c, expect)
-        self.assertGreaterEqual(len(v), 43)
+class NoOwnLoginTests(unittest.TestCase):
+    def test_no_login_code_or_mcp_launcher_ships(self):
+        for gone in ("scripts/google_login.py", "scripts/google_connect.py", "scripts/ga4_mcp.py", ".mcp.json"):
+            self.assertFalse((ROOT / gone).exists(), gone)
 
-    def test_auth_url(self):
-        url = google_login.auth_url("cid", "http://127.0.0.1:5555", "chal", "st8")
-        for part in ("access_type=offline", "prompt=consent", "code_challenge_method=S256", "webmasters.readonly", "analytics.readonly", "state=st8"):
-            self.assertIn(part, url)
-        self.assertNotIn("analytics.edit", url)
-
-    def test_read_client(self):
-        with tempfile.TemporaryDirectory() as d:
-            ok, web = Path(d) / "ok.json", Path(d) / "web.json"
-            ok.write_text(json.dumps({"installed": {"client_id": "a", "client_secret": "b", "project_id": "p"}}))
-            web.write_text(json.dumps({"web": {"client_id": "a", "client_secret": "b"}}))
-            self.assertEqual(google_login.read_client(str(ok)), {"client_id": "a", "client_secret": "b", "project_id": "p"})
-            with self.assertRaises(ValueError) as cm:
-                google_login.read_client(str(web))
-            self.assertIn("Desktop app", str(cm.exception))
-
-    def test_credentials_file_is_private_and_usable_by_google_auth(self):
-        with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "sub" / "google-credentials.json"
-            blob = google_login.credentials_blob({"client_id": "a", "client_secret": "b", "project_id": "p"}, "refresh")
-            google_login.write_credentials(str(path), blob)
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o600)
-            self.assertEqual(json.loads(path.read_text())["quota_project_id"], "p")
-            self.assertRegex(json.loads(path.read_text())["twwa_issued_at"], r"^\d{4}-\d{2}-\d{2}$")
-            google_auth._CACHE.clear()
-            env = {"TWWA_GOOGLE_CREDENTIALS": str(path)}
-            with mock.patch.dict(os.environ, env, clear=False):
-                os.environ.pop("GOOGLE_APPLICATION_CREDENTIALS", None)
-                os.environ.pop("GOOGLE_ACCESS_TOKEN", None)
-                with mock.patch.object(google_auth, "_token_request", return_value=("tok", time.time() + 3000)) as m:
-                    self.assertEqual(google_auth.access_token(google_auth.LOGIN_SCOPES), "tok")
-                    self.assertEqual(m.call_args[0][0]["refresh_token"], "refresh")
-            google_auth._CACHE.clear()
-
-    def test_exchange_requires_refresh_token(self):
-        client = {"client_id": "a", "client_secret": "b"}
-        good = http.Response(200, http.Headers(), json.dumps({"refresh_token": "r", "scope": "x"}), "u", [])
-        bad = http.Response(200, http.Headers(), json.dumps({"access_token": "t"}), "u", [])
-        with mock.patch.object(http, "fetch", return_value=good):
-            self.assertEqual(google_login.exchange_code(client, "c", "v", "http://127.0.0.1:1")["refresh_token"], "r")
-        with mock.patch.object(http, "fetch", return_value=bad):
-            with self.assertRaises(RuntimeError):
-                google_login.exchange_code(client, "c", "v", "http://127.0.0.1:1")
-
-    def test_loopback_handler_checks_state(self):
-        for state_sent, ok in (("good", True), ("evil", False)):
-            result, done = {}, threading.Event()
-            srv = HTTPServer(("127.0.0.1", 0), google_login._make_handler(result, "good", done))
-            threading.Thread(target=srv.serve_forever, daemon=True).start()
-            try:
-                urllib.request.urlopen("http://127.0.0.1:%d/?code=abc&state=%s" % (srv.server_address[1], state_sent), timeout=5).read()
-            finally:
-                srv.shutdown()
-                srv.server_close()
-            self.assertEqual(result.get("code"), "abc" if ok else None)
-            self.assertEqual(result.get("error") == "state mismatch", not ok)
+    def test_without_credentials_the_message_names_connector_and_export(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("GOOGLE_ACCESS_TOKEN", "GOOGLE_APPLICATION_CREDENTIALS")}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(google_auth.shutil, "which", return_value=None):
+            with self.assertRaises(google_auth.NoCredentials) as ctx:
+                google_auth.access_token(["s"])
+        self.assertIn("connector", str(ctx.exception))
+        self.assertIn("--from-csv", str(ctx.exception))
 
 
-class ClientLookupTests(unittest.TestCase):
-    """`login` needs no arguments: the OAuth client is found on its own."""
-
+class GscImportTests(unittest.TestCase):
     def setUp(self):
-        d = tempfile.TemporaryDirectory()
-        self.addCleanup(d.cleanup)
-        self.dir = Path(d.name)
-        self.user = self.dir / "user.json"
-        self.env = self.dir / "env.json"
-        for patcher in (mock.patch.object(google_login, "USER_CLIENT", str(self.user)),
-                        mock.patch.dict(os.environ, {}, clear=False)):
-            patcher.start()
-            self.addCleanup(patcher.stop)
-        os.environ.pop("TWWA_GOOGLE_CLIENT", None)
+        self.c = tu.TempClient()
+        self.d = Path(tempfile.mkdtemp(prefix="twwa-in-"))
 
-    def _client(self, path, cid):
-        path.write_text(json.dumps({"installed": {"client_id": cid, "client_secret": "s"}}))
+    def tearDown(self):
+        shutil.rmtree(self.c.tmp, ignore_errors=True)
+        shutil.rmtree(self.d, ignore_errors=True)
 
-    def test_order_argument_env_user(self):
-        self._client(self.user, "user")
-        self.assertEqual(google_login.find_client_json(), str(self.user))
-        self._client(self.env, "env")
-        os.environ["TWWA_GOOGLE_CLIENT"] = str(self.env)
-        self.assertEqual(google_login.find_client_json(), str(self.env))
-        self.assertEqual(google_login.find_client_json("/explicit.json"), "/explicit.json")
+    def args(self, **kw):
+        base = dict(state=str(self.c.state), days=90, inspect=None, from_csv=None, from_json=None, ai_from_csv=None,
+                    ai_from_json=None, start=None, end=None, property=None, json=True)
+        base.update(kw)
+        return Namespace(**base)
 
-    def test_a_client_inside_the_plugin_folder_is_ignored(self):
-        # the plugin is public and ships no OAuth client, so it must not pick one up from its own folder
-        inside = os.path.join(str(Path(__file__).resolve().parents[1]), "config", "oauth_client.json")
-        with mock.patch.object(os.path, "isfile", lambda p: p == inside):
-            with self.assertRaises(ValueError):
-                google_login.find_client_json()
+    def snap(self):
+        return st.load_latest_snapshot(self.c.state, "gsc")
 
-    def test_nothing_found_says_where_to_put_the_file(self):
-        with self.assertRaises(ValueError) as cm:
-            google_login.find_client_json()
-        self.assertIn(str(self.user), str(cm.exception))
-        self.assertIn("setup", str(cm.exception))
+    def test_connector_rows_in_api_shape(self):
+        f = self.d / "rows.json"
+        f.write_text(json.dumps({"rows": [{"keys": ["https://x.de/a", "putz kosten potsdam"], "clicks": 3, "impressions": 90, "ctr": 0.03, "position": 7.2}]}))
+        with mock.patch.object(gsc.cli, "emit"):
+            self.assertEqual(gsc.cmd_snapshot(self.args(from_json=str(f), start="2026-08-17", end="2026-11-14")), 0)
+        s = self.snap()
+        self.assertEqual(s["origin"], "connector")
+        self.assertEqual(s["rows"][0]["query"], "putz kosten potsdam")
+        self.assertEqual(s["range"], {"start": "2026-08-17", "end": "2026-11-14"})
+        self.assertNotIn("limits", s)
 
-    def test_login_without_arguments_signs_in_with_the_found_client(self):
-        self._client(self.user, "user")
-        out = self.dir / "login.json"
-        tokens = {"refresh_token": "r", "scope": " ".join(google_auth.LOGIN_SCOPES)}
-        # run_loopback opens a real browser and talks to Google
-        with mock.patch.object(google_login, "run_loopback", return_value=tokens), \
-                mock.patch.object(sys, "argv", ["google_login.py", "login", "--out", str(out)]), \
-                contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(google_login.main(), 0)
-        self.assertEqual(json.loads(out.read_text())["client_id"], "user")
+    def test_interface_export_has_no_pairs_and_says_so(self):
+        q, pg = self.d / "Queries.csv", self.d / "Pages.csv"
+        with open(q, "w", newline="", encoding="utf-8") as fh:
+            csv.writer(fh).writerows([["Top queries", "Clicks", "Impressions", "CTR", "Position"], ["putz kosten", "4", "120", "3,3%", "8,1"]])
+        with open(pg, "w", newline="", encoding="utf-8") as fh:
+            csv.writer(fh).writerows([["Top pages", "Clicks", "Impressions", "CTR", "Position"], ["https://x.de/putz", "4", "150", "2,7%", "9"]])
+        ai = self.d / "ai.csv"
+        with open(ai, "w", newline="", encoding="utf-8") as fh:
+            csv.writer(fh).writerows([["Top pages", "Clicks", "Impressions", "CTR"], ["https://x.de/putz", "2", "40", "5%"]])
+        with mock.patch.object(gsc.cli, "emit"):
+            gsc.cmd_snapshot(self.args(from_csv=[str(q), str(pg)], ai_from_csv=str(ai)))
+        s = self.snap()
+        self.assertEqual(len(s["rows"]), 2)
+        self.assertIn("limits", s)
+        self.assertEqual(s["generative_ai"]["totals"], {"clicks": 2, "impressions": 40})
+        self.assertEqual(s["generative_ai"]["pages"][0]["ctr"], 0.05)
+
+    def test_window_over_the_impressions_fault_is_flagged(self):
+        f = self.d / "rows.json"
+        f.write_text("[]")
+        with mock.patch.object(gsc.cli, "emit"):
+            gsc.cmd_snapshot(self.args(from_json=str(f), start="2026-03-01", end="2026-05-30"))
+        kinds = {(w["kind"], w["id"]) for w in self.snap()["warnings"]}
+        self.assertIn(("data_fault", "gsc-impressions-logging-2025"), kinds)
+        self.assertIn(("google_update", "March 2026 core update"), kinds)
+
+    def test_google_brand_flag_beats_the_name_guess(self):
+        rows = [{"query": "muster putz", "branded": False}, {"query": "putz kosten", "branded": None}]
+        n = gsc.apply_google_brand(rows, [{"keys": ["muster putz", "BRANDED"]}, {"keys": ["putz kosten", "NON_BRANDED"]}])
+        self.assertEqual(n, 2)
+        self.assertEqual([r["branded"] for r in rows], [True, False])
+        self.assertEqual(rows[0]["branded_source"], "google")
+
+    def test_api_extras_are_optional(self):
+        calls = []
+
+        def fake_query(tok, prop, start, end, dims, search_type="web", scope=None):
+            calls.append((tuple(dims), search_type, scope))
+            if scope or search_type != "web" or "brandedClassification" in dims:
+                raise SystemExit(5)  # property without that data
+            return [{"keys": ["https://x.de/", "putz"], "clicks": 1, "impressions": 10, "ctr": 0.1, "position": 4}]
+        with mock.patch.object(gsc, "_token", return_value="t"), mock.patch.object(gsc, "query", side_effect=fake_query),                 mock.patch.object(gsc.cli, "emit"):
+            self.assertEqual(gsc.cmd_snapshot(self.args(property="sc-domain:x.de")), 0)
+        s = self.snap()
+        self.assertEqual(s["origin"], "api")
+        self.assertNotIn("generative_ai", s)
+        self.assertIn((("page",), "web", "generativeAi"), calls)
+        self.assertIn((("page",), "webMultimodal", None), calls)
 
 
-class McpLauncherTests(unittest.TestCase):
-    def test_login_file_is_passed_to_the_mcp(self):
-        env = ga4_mcp.mcp_env({"PATH": "x"})
-        self.assertEqual(env["GOOGLE_APPLICATION_CREDENTIALS"], google_auth.default_credentials_path())
-        self.assertEqual(env["PATH"], "x")
+class Ga4ConnectorTests(unittest.TestCase):
+    def test_flat_and_api_shaped_reports(self):
+        data = {"property": "123", "start": "2026-08-17", "end": "2026-11-14",
+                "channels": [{"sessionDefaultChannelGroup": "Organic Search", "sessions": "100", "engagedSessions": "60", "keyEvents": "3", "totalUsers": "90"}],
+                "landing_pages": {"dimensionHeaders": [{"name": "landingPage"}],
+                                  "metricHeaders": [{"name": "sessions"}, {"name": "engagedSessions"}, {"name": "keyEvents"}, {"name": "userEngagementDuration"}],
+                                  "rows": [{"dimensionValues": [{"value": "/"}], "metricValues": [{"value": "80"}, {"value": "50"}, {"value": "3"}, {"value": "800"}]}]},
+                "events": [{"eventName": "form_submit", "eventCount": 3, "keyEvents": 3}]}
+        out = ga4.from_connector(data)
+        self.assertEqual(out["organic"]["sessions"], 100)
+        self.assertEqual(out["organic_pages"][0]["avg_engagement_s"], 10.0)
+        self.assertEqual(out["key_events_by_name"][0]["event"], "form_submit")
 
-    def test_own_credentials_win(self):
-        env = ga4_mcp.mcp_env({"GOOGLE_APPLICATION_CREDENTIALS": "/sa.json"})
-        self.assertEqual(env["GOOGLE_APPLICATION_CREDENTIALS"], "/sa.json")
+    def test_snapshot_from_json(self):
+        c = tu.TempClient()
+        try:
+            f = c.tmp / "ga4.json"
+            f.write_text(json.dumps({"property": "properties/9", "channels": [], "landing_pages": [], "events": []}))
+            with mock.patch.object(ga4.cli, "emit"):
+                self.assertEqual(ga4.cmd_snapshot(Namespace(state=str(c.state), days=90, from_json=str(f), property=None, json=True)), 0)
+            s = st.load_latest_snapshot(c.state, "ga4")
+            self.assertEqual((s["origin"], s["property"]), ("connector", "properties/9"))
+        finally:
+            shutil.rmtree(c.tmp, ignore_errors=True)
 
-    def test_mcp_config_does_not_depend_on_home(self):
-        # Windows usually has no HOME variable
-        text = (Path(__file__).resolve().parents[1] / ".mcp.json").read_text()
-        self.assertNotIn("${HOME}", text)
-        self.assertIn("ga4_mcp.py", text)
+
+class CalendarTests(unittest.TestCase):
+    def test_calendar_is_sorted_and_complete(self):
+        cal = connect.google_calendar()
+        ups = cal["updates"]
+        self.assertTrue(all(u["start"] <= u["end"] for u in ups))
+        self.assertEqual([u["start"] for u in ups], sorted(u["start"] for u in ups))
+        self.assertEqual(connect.window_warnings("2026-07-01", "2026-07-31"), [])
 
 
 class TlsTests(unittest.TestCase):
@@ -209,69 +195,6 @@ class Ga4Tests(unittest.TestCase):
         self.assertEqual(res["rows"], [{"landingPage": "/", "sessions": 12, "engagementRate": 0.5}])
         self.assertTrue(res["flags"]["thresholded"])
         self.assertFalse(res["flags"]["other_row"])
-
-
-class DiscoverTests(unittest.TestCase):
-    SITES = [{"siteUrl": "sc-domain:musterbetrieb.example", "permissionLevel": "siteFullUser"},
-             {"siteUrl": "https://www.musterbetrieb.example/", "permissionLevel": "siteOwner"},
-             {"siteUrl": "https://anders.example/", "permissionLevel": "siteOwner"},
-             {"siteUrl": "sc-domain:fremd.example", "permissionLevel": "siteUnverifiedUser"}]
-    PROPS = [{"property": "properties/11", "name": "Muster", "account_name": "Muster GmbH", "streams": [{"uri": "https://www.musterbetrieb.example"}]},
-             {"property": "properties/22", "name": "Anders", "account_name": "Anders", "streams": [{"uri": "https://anders.example"}]},
-             {"property": "properties/33", "name": "App", "account_name": "Anders", "streams": []}]
-
-    def test_host_of(self):
-        self.assertEqual(google_connect.host_of("https://WWW.Musterbetrieb.example:8443/x"), "musterbetrieb.example")
-        self.assertEqual(google_connect.host_of("musterbetrieb.example"), "musterbetrieb.example")
-        self.assertEqual(google_connect.host_of(None), "")
-
-    def test_match_gsc_prefers_domain_and_skips_unverified(self):
-        m = google_connect.match_gsc(self.SITES, "musterbetrieb.example")
-        self.assertEqual([x["kind"] for x in m], ["domain", "url-prefix"])
-        self.assertEqual(google_connect._pick(m)["property"], "sc-domain:musterbetrieb.example")
-        self.assertEqual(google_connect.match_gsc(self.SITES, "fremd.example"), [])
-        self.assertEqual(google_connect.match_gsc(self.SITES, "shop.musterbetrieb.example")[0]["property"], "sc-domain:musterbetrieb.example")
-
-    def test_match_ga4_and_ambiguity(self):
-        m = google_connect.match_ga4(self.PROPS, "musterbetrieb.example")
-        self.assertEqual([x["property"] for x in m], ["properties/11"])
-        two = google_connect.match_ga4(self.PROPS + [dict(self.PROPS[0], property="properties/12")], "musterbetrieb.example")
-        self.assertIsNone(google_connect._pick(two))
-
-    def test_inventory(self):
-        rows = {r["host"]: r for r in google_connect.build_inventory(self.SITES, self.PROPS)}
-        self.assertEqual(len(rows["musterbetrieb.example"]["gsc"]), 2)
-        self.assertEqual(rows["musterbetrieb.example"]["ga4"][0]["property"], "properties/11")
-        self.assertEqual(rows["anders.example"]["ga4"][0]["property"], "properties/22")
-
-    def test_discover_writes_config(self):
-        c = tu.TempClient()
-        try:
-            args = Namespace(state=str(c.state), host=None, write=True, json=True)
-            with mock.patch.object(google_connect, "_token", return_value="t"), \
-                    mock.patch.object(google_connect, "gsc_sites", return_value=self.SITES), \
-                    mock.patch.object(google_connect, "ga4_properties", return_value=self.PROPS):
-                with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(google_connect.cmd_discover(args), 0)
-            cfg = json.loads((c.state / "config.json").read_text(encoding="utf-8"))
-            self.assertEqual(cfg["connectors"]["gsc"]["property"], "sc-domain:musterbetrieb.example")
-            self.assertEqual(cfg["connectors"]["ga4"]["property"], "properties/11")
-        finally:
-            shutil.rmtree(c.tmp, ignore_errors=True)
-
-    def test_discover_missing_access_is_a_todo_and_writes_nothing(self):
-        c = tu.TempClient()
-        try:
-            before = (c.state / "config.json").read_text(encoding="utf-8")
-            args = Namespace(state=str(c.state), host=None, write=True, json=True)
-            with mock.patch.object(google_connect, "_token", return_value="t"), \
-                    mock.patch.object(google_connect, "gsc_sites", return_value=[]), \
-                    mock.patch.object(google_connect, "ga4_properties", return_value=[]):
-                with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(google_connect.cmd_discover(args), 1)
-            self.assertEqual((c.state / "config.json").read_text(encoding="utf-8"), before)
-        finally:
-            shutil.rmtree(c.tmp, ignore_errors=True)
 
 
 class Ga4OpportunityTests(unittest.TestCase):
@@ -326,3 +249,28 @@ class Ga4OpportunityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MeasureCalendarTests(unittest.TestCase):
+    def write(self, state, day, rows, start, end):
+        st.save_json(state / "snapshots" / day / "gsc.json", {"source": "gsc", "rows": rows, "range": {"start": start, "end": end}})
+
+    def rows(self, target, other):
+        return [{"page": "https://x.de/a", "query": "a", "clicks": target, "impressions": target * 20, "position": 5},
+                {"page": "https://x.de/b", "query": "b", "clicks": other, "impressions": other * 20, "position": 5}]
+
+    def test_update_in_window_lowers_confidence_and_fault_forces_clicks(self):
+        import measure
+        c = tu.TempClient()
+        try:
+            shutil.rmtree(c.state / "snapshots", ignore_errors=True)
+            self.write(c.state, "2026-03-20", self.rows(50, 50), "2025-12-20", "2026-03-17")
+            self.write(c.state, "2026-05-20", self.rows(80, 50), "2026-02-20", "2026-05-17")
+            a = {"shipped_at": "2026-03-21", "window_days": 28, "pages_affected": ["https://x.de/a"],
+                 "control_pages": ["https://x.de/b"], "primary_metric": "gsc.impressions"}
+            res = measure.evaluate(c.state, a, st.load_config(c.state))
+            self.assertEqual(res["data"]["metric"], "clicks")
+            self.assertIn("Google-Update", res["text_de"])
+            self.assertIn(res["confidence"], ("low", "medium"))
+        finally:
+            shutil.rmtree(c.tmp, ignore_errors=True)

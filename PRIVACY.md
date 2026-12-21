@@ -1,8 +1,8 @@
 # Privacy Policy: twwa-growth
 
-Last updated: 7 December 2026
+Last updated: 21 December 2026
 
-twwa-growth is a plugin for Claude Code that runs on your own computer. This policy covers the plugin and its Google sign-in. It does not cover any website.
+twwa-growth is a plugin for Claude Code that runs on your own computer. This policy covers the plugin. It does not cover any website.
 
 ## Who is responsible
 
@@ -11,34 +11,20 @@ Lupeikin Iaroslav Sergeyevich (sole proprietor, trading as The White Whale Agenc
 ## In short
 
 - We run no server for this plugin. The plugin sends us no tokens, no data and no usage statistics.
-- Google access is optional. Search Console and Analytics are read only.
-- Your sign-in stays on your computer.
+- The plugin has no Google sign-in of its own. Google data reaches it only through a connector you added yourself or a file you exported, and only read.
 - What Claude reads while working for you is processed by Anthropic under your own account.
 
-## Signing in to Google
+## Google data
 
-The plugin ships no Google credentials. You sign in through a Google OAuth client of the type "Desktop app": one you create in your own Google Cloud project, or one the person who set up your installation gave you.
+Since version 0.4.0 the plugin contains no Google sign-in, no OAuth client and no Google Cloud project of ours.
 
-Your browser opens Google's sign-in page. The answer comes back to a temporary listener on your own computer (`127.0.0.1`), which stops after the sign-in. Your computer then gets the token directly from Google. Your Google password never reaches the plugin.
-
-If you use a client from our Google Cloud project, Google shows us the project's overall usage figures, such as request and error counts. It does not show us your token or your reports.
-
-## Google data the plugin accesses
-
-Only after you approve it on Google's sign-in screen:
-
-| Permission | Data | Used for |
-|---|---|---|
-| `webmasters.readonly` (Search Console), read only | properties, search queries, pages, clicks, impressions, positions, index status, sitemaps | search visibility reports and suggestions |
-| `analytics.readonly` (Google Analytics 4), read only | account, property and data stream details, reports such as pages, channels, sessions and key events | finding pages that get visits but no enquiries |
-
-The plugin includes Google's official Analytics server (MCP) so that Claude can run further read-only reports with the same sign-in.
-
-**Google Business Profile** is separate and optional, with its own sign-in for `business.manage`. This permission also allows changes. The plugin is built to change a profile only through actions you have approved. It reads profile details, performance figures, search keywords, posts, media and reviews. Of the reviews it keeps counts, ratings, dates and review IDs, not reviewer names or review texts.
+- **Search Console and Google Analytics 4.** If a connector for them is available in your Claude session (one you added, for example Google's official Analytics server), Claude asks you before using it and then reads, with your permission, search queries, pages, clicks, impressions, positions, and visit and key-event figures. Instead you can export files from Search Console and import them. The connector's own terms apply to the connector; a connector made by a third company sends the data through that company.
+- **Google Business Profile.** Filled in by you from the profile, or read through access you already have. Of reviews the plugin keeps counts, ratings, dates and review IDs, not reviewer names or review texts.
+- **Your own Google credentials.** If you have them in your environment already (for example through `gcloud`), the scripts can use them to read the same data directly. The plugin never stores them.
 
 ## Where data is stored
 
-- Sign-in tokens are files in `~/.config/twwa-growth/` on your computer (on Windows `%USERPROFILE%\.config\twwa-growth\`). The plugin does not encrypt them. Use disk encryption (FileVault, BitLocker) and two-step verification on your Google account.
+- Imported exports and connector results are saved as snapshots in the project's `.twwa-growth/` folder. Use disk encryption (FileVault, BitLocker) on computers that hold client data.
 - Reports and snapshots are saved in the folder of the website project you work on.
 - Link outreach: contact addresses found on public pages, and your message drafts, are saved under `.twwa-growth/out/`, which is kept out of git. The log of sent messages stores the company domain and a short hash of the address. You are responsible for having a lawful reason to contact someone, and for deleting addresses you no longer need.
 - The audit reads your project's source files. Values that look like secret keys are shortened in its reports.
@@ -48,7 +34,7 @@ The plugin includes Google's official Analytics server (MCP) so that Claude can 
 
 **Anthropic.** The plugin works inside Claude Code. Google data that Claude reads is sent to Anthropic and handled under the terms of your own Anthropic account. Turn off the setting that allows your data to be used for model training: https://claude.ai/settings/data-privacy-controls
 
-**Google.** Sign-in and data requests go to Google.
+**Google.** Only if you use a Google connector or your own Google credentials: the data requests go to Google.
 
 **Other services.** These are contacted only for the feature concerned. Most need a key or a setting from you:
 
@@ -63,7 +49,6 @@ The plugin includes Google's official Analytics server (MCP) so that Claude can 
 | Websites being analysed (yours, competitors', pages that might mention you) | ordinary page requests from your computer, identified as twwa-growth |
 | GitHub, only if you set up the weekly run | the project files and the secrets you add there, under your GitHub account |
 
-The Google Analytics server is downloaded from the Python package index (PyPI) when it first starts.
 
 ## What we never do
 
@@ -79,9 +64,8 @@ If you read a client's Search Console, Analytics or Business Profile, you need t
 
 ## Keeping, deleting, withdrawing
 
-- Search Console and Analytics: `python3 scripts/google_login.py logout --revoke` deletes the token and withdraws access.
-- Business Profile: delete `google-token.json` in the folder above and remove the app at https://myaccount.google.com/permissions
-- You can remove any access at that same Google page.
+- Connectors: remove them in Claude; access you granted to any app can be withdrawn at https://myaccount.google.com/permissions
+- Earlier versions (up to 0.3.0) stored a Google sign-in in `~/.config/twwa-growth/`. Delete `google-credentials.json`, `google-token.json` and `client_secret.json` there, and remove the app at the Google page above.
 - Reports and snapshots stay on your computer or in your repository until you delete them.
 - If you email us, we keep your message as long as needed to answer it and to meet legal retention duties.
 

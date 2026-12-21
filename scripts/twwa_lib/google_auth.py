@@ -1,11 +1,11 @@
 """Google access tokens without third-party packages.
 
-Order: ``GOOGLE_ACCESS_TOKEN``; else ``GOOGLE_APPLICATION_CREDENTIALS`` (authorized-user file with a
-refresh token, or a service-account key signed with the ``openssl`` binary); else the operator login written by
-``google_login.py`` (``~/.config/twwa-growth/google-credentials.json``, override ``TWWA_GOOGLE_CREDENTIALS``);
-else ``gcloud auth print-access-token`` when gcloud is installed. Raises ``NoCredentials`` with setup text.
-The login file is a standard authorized-user file, so the official Google Analytics MCP reads the same login.
-Tokens are never printed or written into a repository.
+Optional and advanced: the plugin ships no Google login of its own. The normal way to Search Console and GA4
+data is an official connector in the session or an export from the Search Console / GA4 interface
+(references/google-access.md). This module only uses credentials the user already has:
+``GOOGLE_ACCESS_TOKEN``; else ``GOOGLE_APPLICATION_CREDENTIALS`` (authorized-user file with a refresh token, or a
+service-account key signed with the ``openssl`` binary); else ``gcloud auth print-access-token`` when gcloud is
+installed. Raises ``NoCredentials`` with the fallback text. Tokens are never printed or written into a repository.
 """
 from __future__ import annotations
 
@@ -24,26 +24,11 @@ from . import http
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 _CACHE: Dict[Tuple[str, ...], Tuple[str, float]] = {}
 
-SETUP_TEXT = """No Google credentials found. Options (pick one):
-  1. Recommended: python3 scripts/google_login.py setup  (one-time Cloud project), then
-     python3 scripts/google_login.py login  (opens the browser)
-  2. GOOGLE_ACCESS_TOKEN=<short-lived token> for a one-off run.
-  3. GOOGLE_APPLICATION_CREDENTIALS=<path outside the repo> pointing to
-     - an authorized-user JSON (client_id, client_secret, refresh_token), or
-     - a service-account key JSON whose e-mail is added as a user to the Search Console and GA4 properties.
-  4. Install gcloud and run: gcloud auth application-default login --scopes=<scopes>
-Without credentials the step reports "nicht geprüft" and continues."""
-
-# One login for Search Console and GA4 (read only); google_login.py requests exactly these.
-LOGIN_SCOPES = (
-    "https://www.googleapis.com/auth/webmasters.readonly",
-    "https://www.googleapis.com/auth/analytics.readonly",
-)
-
-
-def default_credentials_path() -> str:
-    """Where google_login.py stores the operator login (outside every repository)."""
-    return os.path.expanduser(os.environ.get("TWWA_GOOGLE_CREDENTIALS") or "~/.config/twwa-growth/google-credentials.json")
+SETUP_TEXT = """No Google credentials in this environment (that is normal: the plugin has no Google login of its own).
+Use instead, with the user's permission:
+  1. an official Search Console or Google Analytics connector already available in the session, or
+  2. an export from the Search Console / GA4 interface, imported with --from-csv or --from-json.
+Without data the step reports "nicht geprüft" and continues. See references/google-access.md."""
 
 
 class NoCredentials(Exception):
@@ -84,9 +69,8 @@ def _token_request(fields: Dict[str, str]) -> Tuple[str, float]:
         except ValueError:
             err = None
         if err == "invalid_grant":
-            raise NoCredentials("The Google login has expired or was revoked (invalid_grant). Sign in again: "
-                                "python3 scripts/google_login.py login. "
-                                "A consent screen in status 'Testing' expires logins after 7 days; publish it ('In production').")
+            raise NoCredentials("The Google credentials have expired or were revoked (invalid_grant). "
+                                "Use a connector or an export instead (references/google-access.md).")
         raise NoCredentials("Google token endpoint answered %s; check the credentials file (contents not shown)." % r.status)
     data = r.json()
     return data["access_token"], time.time() + float(data.get("expires_in", 3600)) - 60
@@ -124,7 +108,7 @@ def access_token(scopes: Sequence[str], token_file: Optional[str] = None) -> str
     env_tok = os.environ.get("GOOGLE_ACCESS_TOKEN")
     if env_tok:
         return env_tok.strip()
-    for path in (os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"), token_file, default_credentials_path()):
+    for path in (os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"), token_file):
         if path and os.path.isfile(os.path.expanduser(path)):
             tok, exp = _from_file(os.path.expanduser(path), scopes)
             _CACHE[key] = (tok, exp)

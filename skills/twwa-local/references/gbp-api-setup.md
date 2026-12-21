@@ -1,11 +1,12 @@
-# Business Profile API access (step by step)
+# Business Profile: working without the API (default)
 
-1. Google Cloud project for TWWA (one for the agency). Billing not required for these APIs.
-2. Prerequisites for the access request: a Business Profile that is verified and active for 60+ days (TWWA's own or a client's), a website on that profile, and the applicant's e-mail listed as owner or manager of it (domain-matching e-mail recommended).
-3. Submit the "Application for Basic API Access" via the GBP API contact form (Google Business Profile APIs > Prerequisites > request access). Review takes about 14 days; practitioners report longer waits.
-4. Check status: in Cloud Console > APIs > quotas, "My Business Business Information API" shows 0 QPM (not approved) or 300 QPM (approved).
-5. Enable: My Business Account Management API, My Business Business Information API, Business Profile Performance API, My Business Notifications API, Google My Business API (v4.9: reviews, local posts, media).
-6. OAuth consent screen (internal if Workspace, else external with yourself as test user); OAuth client type "Desktop app"; download the client secrets JSON outside every repo.
-7. Agency access to clients: invite TWWA's Google user (or an organisation account with location groups) as manager on each client profile; owners stay owners.
-8. `gbp.py auth --client-secrets <file>` stores the refresh token at `~/.config/twwa-growth/google-token.json` (mode 600).
-Limits: 300 QPM, 10 edits per minute per profile. The Q&A API was discontinued on 2025-11-03; Q&A is replaced by Ask Maps in some countries.
+The plugin has no Google login of its own. The normal way:
+
+- **Read:** `gbp.py template`, fill it from the profile (Google Maps, signed in as owner or manager), `gbp.py snapshot --from-file <file>`. Unknown values stay `null`, never guessed. A Business Profile connector in the session, if one exists, may fill the same file; ask the user before using it.
+- **Write (reply, post, hours, services):** prepare the text, run `gbp.py reply|post|update ... --action <id>` without `--execute`: the dry run lints and gates it and prints the exact text. The user pastes it into the profile, then `twwa_actions.py ship <id> --by-human "<name>"`.
+
+## Optional: the API, if the user already has access
+
+Only when the user has, on their own, Business Profile API access approved by Google (a Cloud project, the "Application for Basic API Access", about 14 days review; 0 QPM in the quota page means not approved, 300 QPM means approved) and credentials in the environment (`GOOGLE_ACCESS_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, or `gcloud auth application-default login` with the `business.manage` scope). Then `gbp.py accounts`, `locations`, `snapshot` and `--execute` writes work. Never set this up on the user's behalf.
+
+Limits: 300 QPM, 10 edits per minute per profile. The Q&A API was discontinued on 2025-11-03. Name, address and map pin are changed by a human only.

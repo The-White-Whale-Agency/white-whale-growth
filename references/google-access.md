@@ -1,73 +1,69 @@
-# Google access: Search Console and GA4
+# Google data: Search Console, GA4, Business Profile
 
-One agency Google login sees every client that has added it as a user. The client keeps the data and the ownership; the agency is a guest with read access. Nothing here needs the client's password or a login on the client's computer.
+The plugin ships no Google login, no OAuth client and no Cloud project. It knows what to read and how to judge it; the data comes from tools Google or the user already provides. Search Console is the first-party truth about Google Search (P27 in `principles.md`); GA4 is a direction, because visitors who decline consent are missing.
 
-## What you get
+## Where the data comes from, in this order
 
-| Source | Tool | Used for |
-|---|---|---|
-| Search Console | `gsc.py snapshot` | queries, pages, positions, index status, sitemaps |
-| GA4 | `ga4.py snapshot` | organic landing pages with sessions, engagement and key events, channel mix, key events by name |
-| Both | `opportunities.py detect` | striking-distance queries, CTR outliers, cannibalisation (GSC) and money pages without enquiries, low engagement, missing key events, GSC vs GA4 gap (GA4) |
-| GA4, interactive | official Google Analytics MCP (`analytics-mcp`, shipped in `.mcp.json`) | free questions to the property: `get_account_summaries`, `run_report`, `run_realtime_report`, `run_funnel_report`, `run_conversions_report`, custom dimensions and metrics. Read only (no `--allow-write`) |
+1. **A connector in the session.** Look at the tools available now for Search Console or Google Analytics (names containing `search_console`, `searchconsole`, `gsc`, `webmasters`, `analytics`, `ga4`, `run_report`). Prefer Google's own (for GA4: Google's official Analytics MCP, `googleanalytics/google-analytics-mcp`). A third-party connector (Supermetrics, Porter Metrics and others) passes the client's data through that company: use it only if the user installed it and says yes for this client.
+   **Ask before the first use in a session**, naming the tool and the property: "May I read Search Console for example.de with <tool>?" Read only; never change a setting, user or property through a connector.
+2. **An export from the interface**, when no connector is there or the user prefers it. The user downloads, you import.
+3. **Nothing.** Then say plainly what is not known ("Search Console: nicht geprüft") and go on with what can be checked from the site itself. Never estimate a missing number.
 
-The MCP loads with the plugin once `twwa-growth` is installed (tool names start with `mcp__plugin_twwa-growth_analytics-mcp__`); it needs `uvx` (installed with `uv`) and the login file. The entry skill and the plan and measure skills tell the agent when to use it.
+Only if the user already has Google credentials in the environment (`GOOGLE_ACCESS_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `gcloud`), the scripts read the APIs directly (`twwa_lib/google_auth.py`). Never set this up for the user and never suggest creating a Cloud project for it.
 
-The scripts feed measurement and the weekly run (they work unattended and write snapshots); the MCP is for exploring a property by hand ("which landing pages bring calls, split by device"). Both read the same login file.
+There is no official Google MCP server for Search Console as of 2026-12-21 (check at the monthly review, `docs/monthly-review.md`). Google's Analytics MCP needs a Google Cloud project with the Analytics Admin and Data APIs and application-default credentials: it is the user's decision whether to set that up.
 
-## One-time agency setup
+## Search Console
 
-`python3 scripts/google_login.py setup` prints the steps. Short version: one Google Cloud project owned by the agency with the Search Console API, Analytics Data API and Analytics Admin API enabled; an OAuth consent screen with the agency account as test user (status "Testing" works without any verification but expires the login every 7 days: run `login` again weekly; "In production" removes the expiry but Google may ask for verification, which you can skip for your own account); an OAuth client of type **Desktop app** (a "Web application" client does not work). `google_login.py status` shows how old the login is. Then:
+**From a connector:** query the last 90 days ending 3 days before today, dimensions `page` and `query`, search type `web`. Save the rows (the API shape `{"rows":[{"keys":[page, query], "clicks", "impressions", "ctr", "position"}]}` or flat rows) to `.twwa-growth/in/gsc-rows.json`, then:
 
 ```
-python3 scripts/google_login.py login
-python3 scripts/google_login.py status
-python3 scripts/google_connect.py inventory
+gsc.py snapshot --from-json .twwa-growth/in/gsc-rows.json --start <start> --end <end>
 ```
 
-`login` needs no arguments. It takes the OAuth client from `--client-json`, else `TWWA_GOOGLE_CLIENT`, else `~/.config/twwa-growth/client_secret.json`, and opens the browser. On every further computer the whole setup is: put the client file in that folder once, run `login` (Windows: `py` instead of `python3`).
+If the connector can, also save the generative AI report (`scope=generativeAi`, dimension `page`; clicks, impressions, CTR only, data from 2026-05-18) and pass it as `--ai-from-json`. If it offers `brandedClassification`, prefer Google's branded flag to the name guess.
 
-The client file is not part of this repository: Google's API terms (4.b.1) say developer credentials may not be embedded in open source projects. Move it between your own computers by a password manager, AirDrop or a USB stick, never through git or chat. On Windows the folder is `%USERPROFILE%\.config\twwa-growth\`. An unverified app is limited to 100 users and shows the "unverified app" screen.
-
-The login file is `~/.config/twwa-growth/google-credentials.json` (mode 600, override with `TWWA_GOOGLE_CREDENTIALS`). It is a standard authorized-user file, which is why the Google Analytics MCP can use it unchanged. It never lives in a repository. Scopes are `webmasters.readonly` and `analytics.readonly`; the plugin cannot change anything in Google through them.
-
-## Per client (client side, once)
-
-1. Search Console: Settings, Users and permissions, Add user. The agency Google account, permission "Full" (or "Restricted", enough for reading; URL inspection needs Full).
-2. GA4: Admin, Property access management, add the agency Google account as "Viewer". Account-level access covers every property below it.
-
-When the client is not in Search Console or GA4 at all, they create the property under their own Google account first and then add the agency; the plugin never creates a property in the agency's name. In a client repo:
+**From the interface:** Performance → Search results → last 3 months → Export → CSV. The zip has `Queries.csv` and `Pages.csv` (no page × query pairs, so cannibalisation is not checked; the snapshot says so). Generative AI report → Export → pages.
 
 ```
-python3 scripts/google_connect.py discover --write
-python3 scripts/gsc.py snapshot
-python3 scripts/ga4.py snapshot
-python3 scripts/opportunities.py detect
+gsc.py snapshot --from-csv Queries.csv Pages.csv --ai-from-csv <generative-ai-pages.csv>
 ```
 
-`discover` matches `config.site.url` to the Search Console property (a domain property wins over a URL-prefix one) and to the GA4 property that has a web stream on that host, and writes `connectors.gsc.property` and `connectors.ga4.property`. If a client is not found, the output names the access to request. An ambiguous match is never written.
+Index status of single pages: URL Inspection in the interface (or the connector). Ask the user to check Settings → "Search generative AI control" once and record it in `config.checks.search_ai_control`.
 
-## Unattended runs
+## GA4
 
-Weekly routines and CI cannot do a browser sign-in. Use a service account from the same Cloud project, one per client (the key sits in that client's repository, so it must open nothing else): create it, add its e-mail to the client's Search Console property and GA4 property exactly like a person, store the key JSON as the secret `GOOGLE_APPLICATION_CREDENTIALS_JSON` (the weekly template already reads it). Service-account logins do not expire. The same key works for `gsc.py` and `ga4.py`; the MCP needs it as `GOOGLE_APPLICATION_CREDENTIALS` too.
+**From a connector** (Google's `run_report` or equivalent), same window as Search Console, three reports saved into one file:
+
+```json
+{"property": "properties/123456789", "start": "2026-09-20", "end": "2026-12-18",
+ "channels":      "<dims sessionDefaultChannelGroup; metrics sessions, engagedSessions, keyEvents, totalUsers>",
+ "landing_pages": "<dims landingPage; metrics sessions, engagedSessions, keyEvents, userEngagementDuration; filter channel = Organic Search>",
+ "events":        "<dims eventName; metrics eventCount, keyEvents>"}
+```
+
+Each report is a list of flat rows or the API response as returned. Then `ga4.py snapshot --from-json .twwa-growth/in/ga4.json`. Set `thresholded` or `other_row` to true when the connector reports them. Free questions ("which landing pages bring calls on mobile") go straight to the connector; no snapshot needed.
+
+**Without a connector:** skip GA4 for the snapshot and use the enquiry count (`leads.py`), which matters more anyway.
+
+## Business Profile
+
+Manual by default: `skills/twwa-local/references/gbp-api-setup.md`.
 
 ## Reading the numbers
 
 - Search Console lags 2 to 3 days; both snapshots use the same window ending 3 days before today.
-- GA4 counts fewer visits than Search Console counts clicks whenever visitors decline consent (usual in Germany). `tracking_gap` reports that gap as information, never as a task; read GA4 as direction, Search Console as demand.
-- GA4 can hide small groups (`data_flags.thresholded`) and fold rare rows into "(other)" (`data_flags.other_row`). Both flags are in the snapshot; a flagged number is a floor, not an exact count.
-- Key events exist only when someone set them up. A property with zero key events produces a `tracking_fix` finding first: nothing else GA4 says about conversions is meaningful until it is fixed.
-- Money pages are `config.site.money_pages`. Only those are checked for "visits without an enquiry"; blog and info pages are not expected to convert.
+- **Impressions from 2025-05-13 to 2026-04-27 are inflated** (a Search Console logging fault; clicks are correct; history was not corrected). Snapshots and comparisons across that window carry a warning; compare clicks, not impressions, across it.
+- Google updates (`data/google-updates.json`) inside a measuring window make "worked / did not work" unreliable (P29).
+- AI Mode is counted inside the normal Performance numbers. The generative AI report shows AI Overviews and AI Mode separately, without position or queries.
+- GA4 counts fewer visits than Search Console counts clicks whenever visitors decline consent (usual in Germany). `tracking_gap` is information, never a task.
+- GA4 can hide small groups (`thresholded`) and fold rare rows into "(other)" (`other_row`): a flagged number is a floor.
+- Key events exist only when someone set them up. Zero key events → `tracking_fix` first.
+- Money pages are `config.site.money_pages`; only those are checked for "visits without an enquiry".
 
-## Legal and privacy notes
+## Legal and privacy
 
-- Access rests on the client's permission: the client adds the agency's Google account, and can remove it at any time. Do not use a login the client did not grant.
-- Reading a client's Search Console and GA4 for the client is processing on the client's behalf: have the processing agreement (Art. 28 DSGVO) in place first. GA4 itself needs the client's consent banner and settings; the plugin does not install or change tracking.
-- Snapshots hold aggregates (pages, queries, counts), no user-level data, and live in the client's private repository.
-- The login file is not encrypted by the plugin. Every computer that signs in needs disk encryption (FileVault, BitLocker), and the Google account needs two-step verification: one login opens every client.
-- Keep the OAuth client JSON and the login file out of every repository and out of chat. The `.gitignore` of this repository blocks the common names. A Desktop client secret is not confidential by Google's own definition, but treat it as private anyway.
-- The official Google Analytics MCP is Apache-2.0 software by Google, run from PyPI and not redistributed here. This is a description, not legal advice.
-
-## Limits and honesty
-
-Verified live (2026-12-01, one agency site): sign-in, `inventory`, `discover --write`, `gsc.py snapshot`, `ga4.py snapshot` and the GA4 detectors on real data. Not yet verified: the Google Analytics MCP running inside an installed plugin, a service-account login, and the GitHub Actions weekly run. Treat those as unverified until their first successful run, like the provider adapters in `DECISIONS.md`.
+- Access rests on the client's permission: the client adds the user's Google account to their Search Console and GA4, and can remove it at any time.
+- Reading a client's data for the client is processing on the client's behalf (Art. 28 DSGVO). A third-party connector is a further processor: it needs the client's agreement too.
+- Snapshots hold aggregates (pages, queries, counts), no user-level data, and live in the client's private repository. Exports in `.twwa-growth/in/` are deleted after import or kept out of git.
+- This is a description, not legal advice.

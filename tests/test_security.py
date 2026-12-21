@@ -1,20 +1,13 @@
 """Security behaviour found in the review before release (no network)."""
 from __future__ import annotations
 
-import json
-import os
-import stat
-import tempfile
 import unittest
-from argparse import Namespace
 from pathlib import Path
 from unittest import mock
 
 import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
-import ga4_mcp
 import gbp
-import google_login
 from twwa_lib import http
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,33 +42,7 @@ class RedirectTests(unittest.TestCase):
         self.assertIn("Authorization", self._follow("/y"))
 
 
-class GbpAuthTests(unittest.TestCase):
-    def test_auth_uses_the_protected_sign_in_and_writes_a_private_file(self):
-        with tempfile.TemporaryDirectory() as d:
-            client, token = Path(d) / "c.json", Path(d) / "sub" / "google-token.json"
-            client.write_text(json.dumps({"installed": {"client_id": "a", "client_secret": "b"}}))
-            # run_loopback (PKCE and state) opens a real browser and talks to Google
-            with mock.patch.object(google_login, "run_loopback", return_value={"refresh_token": "r"}) as flow, \
-                    mock.patch.object(gbp, "TOKEN_FILE", str(token)), mock.patch.object(gbp.cli, "emit"):
-                self.assertEqual(gbp.cmd_auth(Namespace(client_secrets=str(client))), 0)
-            self.assertEqual(tuple(flow.call_args.kwargs["scopes"]), tuple(gbp.SCOPE))
-            self.assertEqual(stat.S_IMODE(token.stat().st_mode), 0o600)
-            self.assertEqual(json.loads(token.read_text())["refresh_token"], "r")
-
-
-class LoopbackScopeTests(unittest.TestCase):
-    def test_auth_url_carries_the_requested_scope(self):
-        url = google_login.auth_url("cid", "http://127.0.0.1:1", "c", "s", scopes=tuple(gbp.SCOPE))
-        self.assertIn("business.manage", url)
-
-
 class SupplyChainTests(unittest.TestCase):
-    def test_mcp_dependencies_are_frozen_by_date(self):
-        cmd = ga4_mcp.command([])
-        self.assertEqual(cmd[0], "uvx")
-        self.assertIn("--exclude-newer", cmd)
-        self.assertEqual(cmd[-1], ga4_mcp.PACKAGE)
-
     def test_weekly_workflow(self):
         text = (ROOT / "templates/monitors/github-actions-weekly.yml").read_text()
         # the plugin code that sees client secrets is pinned to a reviewed commit
@@ -86,10 +53,10 @@ class SupplyChainTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", text)
 
 
-class StatusTests(unittest.TestCase):
-    def test_access_token_is_not_put_into_a_url(self):
-        source = (ROOT / "scripts/google_login.py").read_text()
-        self.assertNotIn('TOKENINFO_URL + "?"', source)
+class GbpNoLoginTests(unittest.TestCase):
+    def test_gbp_has_no_login_of_its_own(self):
+        self.assertFalse(hasattr(gbp, "cmd_auth"))
+        self.assertNotIn("google_login", (ROOT / "scripts/gbp.py").read_text())
 
 
 class UntrustedContentTests(unittest.TestCase):

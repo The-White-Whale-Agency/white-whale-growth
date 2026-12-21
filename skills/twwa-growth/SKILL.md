@@ -58,4 +58,4 @@ Before any write: `../../references/safety.md`.
 
 ## Google data (optional, valuable)
 
-Search Console and GA4 need one Google login (`../../references/google-access.md`). `gsc.py snapshot`, `ga4.py snapshot`, then `opportunities.py detect` give the numbers used for planning and measuring. The official Google Analytics MCP ships with the plugin (read only) for open questions to GA4: `mcp__plugin_twwa-growth_analytics-mcp__run_report` and its siblings (load with ToolSearch "analytics-mcp"). Without a login everything else still works; say what stays unknown.
+The plugin has no Google login of its own. If a Search Console or Google Analytics connector is available in this session, ask the user once whether you may read the client's property with it (name the tool and the property), then save its rows and run `gsc.py snapshot --from-json` / `ga4.py snapshot --from-json`. Otherwise offer the export from the Search Console interface (`gsc.py snapshot --from-csv`). Then `opportunities.py detect`. Exact steps, report shapes and the known data faults: `../../references/google-access.md`. Without data everything else still works; say what stays unknown.

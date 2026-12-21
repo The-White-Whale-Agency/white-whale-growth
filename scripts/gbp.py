@@ -7,7 +7,10 @@ reviews, local posts and media (v4.9), notification settings. Writes, behind the
 replies, local posts, info edits. Every write needs --action <id>, runs `twwa_actions.py verify`, is dry-run
 unless --execute, keeps 10 edits/min per profile and the 48 h identity pacing, and re-reads afterwards.
 Name, address and map pin are refused in every mode. Without API access: `template` writes a snapshot file the
-operator fills from the profile; `audit` and `lint` work on it the same way. Setup: references/gbp-api-setup.md."""
+operator fills from the profile; `audit` and `lint` work on it the same way, and the dry run of a write prints
+the exact text to paste into the profile by hand. The plugin has no Google login of its own: the API path runs
+only with credentials the user already has (GOOGLE_ACCESS_TOKEN, GOOGLE_APPLICATION_CREDENTIALS, gcloud) and a
+Business Profile API access Google has granted. Background: references/gbp-api-setup.md."""
 from __future__ import annotations
 
 import datetime as _dt
@@ -22,13 +25,11 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import google_login  # noqa: E402
 from twwa_lib import cli, connect, google_auth, state as st  # noqa: E402
 from twwa_lib.stats import median  # noqa: E402
 from twwa_lib.textde import fold_umlauts, norm_name  # noqa: E402
 
 SCOPE = ["https://www.googleapis.com/auth/business.manage"]
-TOKEN_FILE = os.path.expanduser("~/.config/twwa-growth/google-token.json")
 ACC = "https://mybusinessaccountmanagement.googleapis.com/v1"
 INFO = "https://mybusinessbusinessinformation.googleapis.com/v1"
 PERF = "https://businessprofileperformance.googleapis.com/v1"
@@ -50,24 +51,12 @@ SCRIPTS = Path(__file__).resolve().parent
 
 def token() -> str:
     try:
-        return google_auth.access_token(SCOPE, token_file=TOKEN_FILE)
+        return google_auth.access_token(SCOPE)
     except google_auth.NoCredentials:
-        cli.die(cli.EXIT_NOCREDS, "No Google Business Profile credentials. Run `gbp.py auth --client-secrets <file>` "
-                "(see references/gbp-api-setup.md). Fallback: `gbp.py template` and fill the snapshot by hand.")
+        cli.die(cli.EXIT_NOCREDS, "No Google Business Profile access in this environment (normal: the plugin has no Google login). "
+                "Read: `gbp.py template`, fill it from the profile, `gbp.py snapshot --from-file`. "
+                "Write: the dry run prints the text; the user pastes it in the profile, then `twwa_actions.py ship <id> --by-human`.")
     return ""
-
-
-def cmd_auth(args: Any) -> int:
-    try:
-        client = google_login.read_client(google_login.find_client_json(args.client_secrets))
-        tokens = google_login.run_loopback(client, open_browser=True, scopes=tuple(SCOPE))
-    except (OSError, ValueError) as ex:
-        cli.die(cli.EXIT_USAGE, str(ex))
-    except RuntimeError as ex:
-        cli.die(cli.EXIT_REMOTE, str(ex))
-    google_login.write_credentials(TOKEN_FILE, google_login.credentials_blob(client, tokens["refresh_token"]))
-    cli.emit({"token_file": TOKEN_FILE}, args, "Refresh token stored at %s (mode 600, outside every repo)." % TOKEN_FILE)
-    return cli.EXIT_OK
 
 
 def accounts(tok: str) -> List[Dict[str, Any]]:
@@ -505,9 +494,6 @@ def cmd_update(args: Any) -> int:
 def main() -> int:
     p = cli.base_parser(__doc__, "example:\n  gbp.py snapshot\n  gbp.py reply --action 2026-11-a07 --account accounts/1 --location locations/2 --review-id X --text-file drafts/2026-11-a07/reply.txt --execute")
     subs = cli.add_subcommands(p)
-    sp = cli.add_sub(subs, "auth", "OAuth installed-app flow; stores the refresh token outside every repo")
-    sp.add_argument("--client-secrets", help="OAuth client JSON (default: found like google_login.py)")
-    sp.set_defaults(fn=cmd_auth)
     cli.add_sub(subs, "accounts", "accessible accounts").set_defaults(fn=cmd_accounts)
     cli.add_sub(subs, "locations", "all accessible locations (TWWA's and clients')").set_defaults(fn=cmd_locations)
     for name in ("get", "performance", "reviews", "posts", "media", "notifications"):

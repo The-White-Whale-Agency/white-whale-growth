@@ -1,2 +1,4 @@
 # Exports (HTML, SVG, PDF) stay out of git.
 out/
+# Raw exports and connector results before import (may hold client data) stay out of git.
+in/

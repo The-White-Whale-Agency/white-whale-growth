@@ -45,7 +45,7 @@ flowchart LR
 
 Asking an assistant "what should I improve?" gets an opinion about what it happened to look at. The audit is a procedure:
 
-1. **Measures.** Reads every source file, crawls up to 500 pages, measures speed, and reads your Search Console and Analytics data if you connect them.
+1. **Measures.** Reads every source file, crawls up to 500 pages, measures speed, and reads your Search Console and Analytics data if a connector is available or you import an export.
 2. **Tests.** Runs your project's own build and tests.
 3. **Looks from four sides.** Separate reviewers for the code, the visitor's view on phone and desktop, the content, and the market (who ranks above you and why).
 4. **Doubts itself.** A skeptic tries to disprove every claim. What cannot be confirmed is shown separately and does not count.
@@ -67,19 +67,19 @@ Your files stay on your computer. See [PRIVACY.md](PRIVACY.md).
 | Any site by address; deeper with the source code | One-click publishing into WordPress, Shopify and other CMS (it uses a connected tool or hands you finished files) |
 | Audit labels in English, German, Russian | Built-in legal checks beyond Germany and Austria (elsewhere: "not checked") |
 | Outreach through your own mail tool, one message at a time | A backlink index of its own (it checks pages it finds by web search) |
-| Google Search Console, GA4, Bing, Business Profile | Writing prompts for AI-visibility runs in languages other than German is done by hand |
+| Google Search Console, GA4 (through connectors or exports), Bing, Business Profile | Writing prompts for AI-visibility runs in languages other than German is done by hand |
 
 The deepest checks are for local businesses in Germany, where the plugin started.
 
 ## Data setup (all optional)
 
-Without any login everything runs; what could not be measured is reported as not checked.
+Without any of these everything runs; what could not be measured is reported as not checked.
 
 | Source | What it adds | Setup |
 |---|---|---|
-| Google Search Console and GA4 | your real searches, visitors, enquiries | one Google login: [`references/google-access.md`](references/google-access.md) |
+| Google Search Console and GA4 | your real searches, visitors, enquiries | no login of ours: a connector in your Claude session (asked before use) or an export from Search Console: [`references/google-access.md`](references/google-access.md) |
 | Bing Webmaster Tools | Bing searches, index, links | API key |
-| Google Business Profile | profile data, reviews, approved edits | [`skills/twwa-local/references/gbp-api-setup.md`](skills/twwa-local/references/gbp-api-setup.md) |
+| Google Business Profile | profile data, reviews, prepared edits you paste | [`skills/twwa-local/references/gbp-api-setup.md`](skills/twwa-local/references/gbp-api-setup.md) |
 | PageSpeed Insights | speed values | optional API key |
 | Paid data providers | localised results, volumes, backlinks | `data/providers.json`; off until you set a spend cap |
 
@@ -108,8 +108,7 @@ The link-building tactics in `/twwa-backlinks` draw on the `link-building` skill
 
 ## Third-party services
 
-- **Google Analytics MCP.** `.mcp.json` starts Google's official [`analytics-mcp`](https://github.com/googleanalytics/google-analytics-mcp) (Apache-2.0), pinned and read only, downloaded by `uvx` on first start. The plugin works without it.
-- **Google APIs** are read with your own login through an OAuth client you create. No secret, token or key ships with the plugin.
+- **Google data** comes from connectors you add to Claude yourself (for example Google's official [Analytics MCP](https://github.com/googleanalytics/google-analytics-mcp)) or from files you export. The plugin has no Google sign-in; no secret, token or key ships with it.
 - **Client data.** If you work for others, access they grant you and any processing agreement are your responsibility.
 - Google, Google Analytics, Search Console and Google Business Profile are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
 

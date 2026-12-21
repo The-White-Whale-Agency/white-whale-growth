@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Google Analytics 4 (Data API and Admin API): properties, data streams, reports, normalised snapshot.
+"""Google Analytics 4: normalised snapshot from a connector's reports, or (optional) the Data API.
 
-Auth: twwa_lib.google_auth (shared login from google_login.py, GOOGLE_APPLICATION_CREDENTIALS or
-GOOGLE_ACCESS_TOKEN), scope analytics.readonly; the Google user or service account needs the Viewer role on
-the property (or its account). The snapshot is what `opportunities.py` joins with Search Console: organic
-landing pages with sessions, engagement and key events, channel mix, key events by name. GA4 numbers are
-smaller than Search Console clicks when visitors decline consent; the snapshot keeps both views so that the
-gap itself is visible. Without credentials: use the official Google Analytics MCP (run_report) interactively
-and treat the step as "nicht geprüft". Windows end 3 days before today, like the Search Console windows."""
+The snapshot is what `opportunities.py` joins with Search Console: organic landing pages with sessions,
+engagement and key events, channel mix, key events by name. GA4 numbers are smaller than Search Console clicks
+when visitors decline consent; the snapshot keeps both views so that the gap itself is visible.
+
+Data comes, in this order (references/google-access.md):
+  1. a Google Analytics connector in the session (for example Google's official Analytics MCP, `run_report`):
+     run the three reports named in `snapshot --help`, save them in one JSON file, then `snapshot --from-json`;
+  2. only when the user already has Google credentials in the environment (GOOGLE_ACCESS_TOKEN,
+     GOOGLE_APPLICATION_CREDENTIALS, gcloud): the Data API.
+The plugin has no Google login of its own. Windows end 3 days before today, like the Search Console windows."""
 from __future__ import annotations
 
 import os
@@ -30,7 +33,7 @@ def _token() -> str:
     try:
         return google_auth.access_token(SCOPE)
     except google_auth.NoCredentials as ex:
-        cli.die(cli.EXIT_NOCREDS, "%s\nFallback: query the property interactively with the Google Analytics MCP (run_report)." % ex)
+        cli.die(cli.EXIT_NOCREDS, str(ex))
     return ""
 
 
@@ -53,7 +56,7 @@ def _prop(args: Any, state: Optional[Any]) -> str:
     p = norm_property(raw)
     if not p:
         cli.die(cli.EXIT_USAGE, "Set --property (e.g. properties/123456789) or connectors.ga4.property in config.json "
-                                "(google_connect.py discover --write finds it)")
+                                "(the connector's account summaries name it)")
     return p  # type: ignore[return-value]
 
 
@@ -202,17 +205,55 @@ def cmd_report(args: Any) -> int:
     return cli.EXIT_OK
 
 
+def _report_rows(rep: Any) -> List[Dict[str, Any]]:
+    """A connector report: flat rows [{dim: v, metric: n}] or the Data API shape (dimensionHeaders, rows)."""
+    if isinstance(rep, list):
+        dims = ("sessionDefaultChannelGroup", "landingPage", "eventName")
+        return [{k: (v if k in dims else _num(v)) for k, v in r.items()} for r in rep]
+    if isinstance(rep, dict) and "rows" in rep:
+        dims = [h.get("name") for h in rep.get("dimensionHeaders", [])]
+        mets = [h.get("name") for h in rep.get("metricHeaders", [])]
+        out = []
+        for r in rep.get("rows") or []:
+            row = {d: v.get("value") for d, v in zip(dims, r.get("dimensionValues", []))}
+            row.update({m: _num(v.get("value")) for m, v in zip(mets, r.get("metricValues", []))})
+            out.append(row)
+        return out
+    return []
+
+
+def from_connector(data: Dict[str, Any]) -> Dict[str, Any]:
+    """{"channels": report, "landing_pages": report, "events": report} -> snapshot payload."""
+    out = normalise(_report_rows(data.get("channels")), _report_rows(data.get("landing_pages")), _report_rows(data.get("events")))
+    out["data_flags"] = {"thresholded": bool(data.get("thresholded")), "other_row": bool(data.get("other_row"))}
+    return out
+
+
 def cmd_snapshot(args: Any) -> int:
     state = st.require_state(args)
-    prop = _prop(args, state)
     start, end = connect.gsc_window(args.days)
-    payload = pull(_token(), prop, start, end)
+    if args.from_json:
+        data = st.load_json(args.from_json) or {}
+        payload, origin = from_connector(data), "connector"
+        prop = norm_property(data.get("property")) or norm_property(getattr(args, "property", None))
+        start, end = data.get("start") or start, data.get("end") or end
+    else:
+        prop = _prop(args, state)
+        payload, origin = pull(_token(), prop, start, end), "api"
     payload["property"] = prop
-    path = connect.write_snapshot(state, "ga4", payload, "api", (start, end))
+    payload["warnings"] = connect.window_warnings(start, end)
+    path = connect.write_snapshot(state, "ga4", payload, origin, (start, end))
     org = payload.get("organic") or {}
     cli.emit({"snapshot": path, "organic_sessions": org.get("sessions"), "key_events": payload["totals"]["key_events"]}, args,
              "GA4 snapshot: %s (%s organische Sitzungen, %s Key Events gesamt)" % (path, org.get("sessions", 0), payload["totals"]["key_events"]))
     return cli.EXIT_OK
+
+
+CONNECTOR_HELP = ("JSON saved from a GA4 connector: {\"property\", \"start\", \"end\", "
+                  "\"channels\": report(dims sessionDefaultChannelGroup; metrics sessions, engagedSessions, keyEvents, totalUsers), "
+                  "\"landing_pages\": report(dims landingPage; metrics sessions, engagedSessions, keyEvents, userEngagementDuration; "
+                  "filter sessionDefaultChannelGroup = Organic Search), "
+                  "\"events\": report(dims eventName; metrics eventCount, keyEvents)}. A report is a list of flat rows or the API response.")
 
 
 def main() -> int:
@@ -231,6 +272,7 @@ def main() -> int:
     sp.set_defaults(fn=cmd_report)
     sp = cli.add_sub(subs, "snapshot", "write snapshots/<date>/ga4.json")
     sp.add_argument("--property", default=None)
+    sp.add_argument("--from-json", default=None, help=CONNECTOR_HELP)
     sp.add_argument("--days", type=int, default=90)
     sp.set_defaults(fn=cmd_snapshot)
     args = p.parse_args()
