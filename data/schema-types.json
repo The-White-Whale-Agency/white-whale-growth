@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "docs/research/07-technical-astro-vercel.md section 4 (schema.org types; mapping is a recommendation, not a Google rule)",
+  "source": "schema.org types; the mapping from trade to type is a recommendation, not a Google rule",
   "verified_on": "2026-11-16",
   "trades": {
     "elektro": {"type": "Electrician", "alternatives": []},

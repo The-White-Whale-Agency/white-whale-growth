@@ -100,7 +100,7 @@ Your project gets a folder `.twwa-growth/` with business facts, the action log, 
 
 ## Status
 
-Version 0.4.0. Scripts are covered by 184 unit tests (no network). The knowledge base is checked against Google's documents once a month ([`docs/monthly-review.md`](docs/monthly-review.md)). The instructions the model follows have been checked for broken commands but not yet proven on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md) and [`DECISIONS.md`](DECISIONS.md).
+Version 0.4.0. Scripts are covered by 192 unit tests (no network). The knowledge base is checked against Google's documents once a month ([`docs/monthly-review.md`](docs/monthly-review.md)). The instructions the model follows have been checked for broken commands but not yet proven on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md) and [`DECISIONS.md`](DECISIONS.md).
 
 ## Credits
 

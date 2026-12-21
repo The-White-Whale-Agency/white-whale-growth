@@ -337,43 +337,48 @@ def load_live(ctx: Ctx, start: str) -> None:
                   "url": rinfo.get("url"), "error": rinfo.get("error"), "content_type": rinfo.get("content_type")}
     limit = int(getattr(ctx.args, "max_pages", None) or ctx.cfg["caps"]["crawl_pages"])
     delay = 0.0 if http.fixture_active() else float(getattr(ctx.args, "delay", 0.5) or 0)
+    ctx.extra["crawl_limit"] = limit
     queue = deque([start])
     seen: Set[str] = set()
-    while queue and len(ctx.pages) < limit:
-        url = queue.popleft()
-        path = ctx.norm_path(urllib.parse.urlsplit(url).path)
-        if path in seen:
-            continue
-        seen.add(path)
-        if not http.robots_allows(url, http.UA_TOKEN, allow_private=allow_private):
-            ctx.extra.setdefault("robots_skipped", []).append(url)
-            continue
-        try:
-            r = http.fetch(url, allow_private=allow_private)
-        except http.FetchError as exc:
-            ctx.extra.setdefault("fetch_errors", []).append({"url": url, "error": str(exc)})
-            if not ctx.pages:
-                cli.die(cli.EXIT_REMOTE, "Could not fetch %s: %s" % (url, exc))
-            continue
-        if delay:
-            time.sleep(delay)
-        page = htmlx.parse(r.text, r.url) if "html" in r.content_type else htmlx.parse("", r.url)
-        fpath = ctx.norm_path(urllib.parse.urlsplit(r.url).path)
-        ctx.pages[path] = {"path": path, "url": url, "final_url": r.url, "file": None, "status": r.status, "page": page,
-                           "header_robots": (r.headers.get("x-robots-tag") or "").lower(), "history": r.history, "content_type": r.content_type,
-                           "final_path": fpath}
-        if r.status >= 400 or "html" not in r.content_type:
-            continue
-        for l in page.links:
-            href = l.get("href") or ""
-            sp = htmlx.same_site_path(href, base)
-            if sp is None or l.get("raw", "").startswith(("tel:", "mailto:", "#")):
+
+    def crawl() -> None:
+        while queue and len(ctx.pages) < limit:
+            url = queue.popleft()
+            path = ctx.norm_path(urllib.parse.urlsplit(url).path)
+            if path in seen:
                 continue
-            if re.search(r"\.(pdf|jpe?g|png|webp|avif|svg|zip|docx?|xlsx?)$", sp, re.IGNORECASE) or sp.startswith("/api/"):
+            seen.add(path)
+            if not http.robots_allows(url, http.UA_TOKEN, allow_private=allow_private):
+                ctx.extra.setdefault("robots_skipped", []).append(url)
                 continue
-            q = base + sp
-            if ctx.norm_path(sp) not in seen:
-                queue.append(q)
+            try:
+                r = http.fetch(url, allow_private=allow_private)
+            except http.FetchError as exc:
+                ctx.extra.setdefault("fetch_errors", []).append({"url": url, "error": str(exc)})
+                if not ctx.pages:
+                    cli.die(cli.EXIT_REMOTE, "Could not fetch %s: %s" % (url, exc))
+                continue
+            if delay:
+                time.sleep(delay)
+            page = htmlx.parse(r.text, r.url) if "html" in r.content_type else htmlx.parse("", r.url)
+            fpath = ctx.norm_path(urllib.parse.urlsplit(r.url).path)
+            ctx.pages[path] = {"path": path, "url": url, "final_url": r.url, "file": None, "status": r.status, "page": page,
+                               "header_robots": (r.headers.get("x-robots-tag") or "").lower(), "history": r.history, "content_type": r.content_type,
+                               "final_path": fpath}
+            if r.status >= 400 or "html" not in r.content_type:
+                continue
+            for l in page.links:
+                href = l.get("href") or ""
+                sp = htmlx.same_site_path(href, base)
+                if sp is None or l.get("raw", "").startswith(("tel:", "mailto:", "#")):
+                    continue
+                if re.search(r"\.(pdf|jpe?g|png|webp|avif|svg|zip|docx?|xlsx?)$", sp, re.IGNORECASE) or sp.startswith("/api/"):
+                    continue
+                q = base + sp
+                if ctx.norm_path(sp) not in seen:
+                    queue.append(q)
+
+    crawl()
     # sitemap
     sm_urls = [l.split(":", 1)[1].strip() for l in (ctx.robots.get("text") or "").splitlines() if l.lower().startswith("sitemap:")]
     for sm in (sm_urls or [base + "/sitemap.xml", base + "/sitemap-index.xml"])[:3]:
@@ -393,6 +398,12 @@ def load_live(ctx: Ctx, start: str) -> None:
                     return None
             parse_sitemap_text(ctx, r.text, sm, loader)
             break
+    # pages the sitemap lists but no link reaches (a script-driven language switch, orphans)
+    for u in ctx.sitemap["urls"]:
+        sp = htmlx.same_site_path(u["loc"], base)
+        if sp is not None:
+            queue.append(base + sp)
+    crawl()
     # 404 probe
     probe = base + "/twwa-404-probe-%06d" % random.randint(0, 999999)
     try:
@@ -582,7 +593,7 @@ def check_sitemap(ctx: Ctx) -> None:
         if info is None:
             if redirect_for(ctx, parts.path):
                 bad["redirect_url"].append(u["loc"])
-            elif ctx.mode == "dist" or len(ctx.pages) < int(ctx.cfg["caps"]["crawl_pages"]):
+            elif ctx.mode == "dist" or len(ctx.pages) < int(ctx.extra.get("crawl_limit") or ctx.cfg["caps"]["crawl_pages"]):
                 bad["broken_url"].append(u["loc"])
             continue
         if info["status"] != 200 or info.get("history"):
@@ -989,7 +1000,7 @@ def check_spam_risk(ctx: Ctx) -> None:
         pg = info["page"]
         if info["status"] != 200 or is_noindex(info):
             continue
-        if pg.body_words >= 150 and len(sh) < 400:
+        if pg.body_words >= 150 and len(sh) < 400 and not legal_lint.LEGAL_PAGE.search(path):  # terms repeat by nature
             sh[path] = textde.shingles(pg.text, n)
         runs = textde.town_runs(pg.full_text, known) + [r for r in (textde.list_town_run(l["items"], known) for l in pg.lists) if r]
         big = max(runs, key=len, default=[])

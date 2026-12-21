@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -62,6 +63,9 @@ TEXT_RULES: List[Tuple[str, str, str, str]] = [
 ]
 ELECTRONIC_REQUEST = re.compile(r"(?=.*\b(e-?mail|whatsapp|sms|newsletter|nachricht)\b)(?=.*\b(bitte\w*|bitten|bewerten sie)\b)(?=.*\bbewert\w*)", re.IGNORECASE)
 POST_RANKING = re.compile(r"\b(ranking\w*|seo|suchmaschinenoptimierung|sichtbarkeit (bei|in) google|keyword\w*|google-platzierung)\b", re.IGNORECASE)
+# "keine Garantie", "nicht garantieren": saying there is none is not a claim
+NO_GUARANTEE = re.compile(r"\bkeine?\w*\s+(\w+\s+)?garantie\b|\bnicht\s+garantier(t|en)\b|\bniemand\s+(\w+\s+){0,4}garantieren\b", re.IGNORECASE)
+LEGAL_PAGE = re.compile(r"/(agb|terms|datenschutz|privacy|impressum|imprint|legal-notice)(\b|/|\.|$)", re.IGNORECASE)
 MARKER_RE = re.compile(r"\[\[[pfb]:[^\]]+\]\]")
 
 
@@ -91,7 +95,9 @@ def lint_text(text: str, kind: Optional[str] = None, cfg: Optional[Dict[str, Any
             for rid, level, pat, msg in TEXT_RULES:
                 if rid == "claim.guarantee" and cfg.get("guarantee", {}).get("mode") == "exit_clause" and kind == "proposal":
                     continue
-                if re.search(pat, sent, re.IGNORECASE):
+                if rid in ("claim.guarantee", "claim.ranking_promise") and sent.rstrip().endswith("?"):
+                    continue  # a question (FAQ) promises nothing
+                if re.search(pat, NO_GUARANTEE.sub(" ", sent) if rid == "claim.guarantee" else sent, re.IGNORECASE):
                     issues.append({"rule": rid, "level": level, "line": n + 1, "snippet": sent.strip()[:160], "message_de": msg})
             if ELECTRONIC_REQUEST.search(sent) and not cfg.get("legal", {}).get("review_request_electronic"):
                 issues.append({"rule": "review.electronic_request", "level": "block", "line": n + 1, "snippet": sent.strip()[:160],
@@ -159,7 +165,7 @@ def page_findings(page: htmlx.Page, url: str, file: Optional[str] = None, is_hom
             evidence=dict(ev, snippet=gf[0]), fix_hint="Self-host the font files under public/fonts/.", action_type="tech_fix"))
     # superlatives and guarantees in the main text
     hits = [i for i in lint_text(page.text, kind="page", cfg=cfg) if i["rule"] in ("claim.superlative", "claim.guarantee", "claim.ranking_promise", "review.incentive", "review.star_steering")]
-    if hits:
+    if hits and not LEGAL_PAGE.search(urllib.parse.urlsplit(url).path):  # terms and privacy texts are not advertising
         out.append(cli.finding(
             "legal.claims.unverifiable", "legal", "P3", "Nicht belegbare Werbeaussagen auf der Seite",
             "%d Stelle(n) mit Superlativ, Garantie oder Bewertungsanreiz, z. B. „%s“. Solche Aussagen sind wettbewerbsrechtlich riskant, wenn sie nicht belegt werden. %s" % (len(hits), hits[0]["snippet"][:80], DISCLAIMER),

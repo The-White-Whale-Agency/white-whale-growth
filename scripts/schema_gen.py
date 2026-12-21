@@ -168,21 +168,21 @@ def validate_page(page: htmlx.Page, b: Optional[Dict[str, Any]], url: str, file:
     allowed_phones = {textde.norm_phone(b.get("phone"))} | {textde.norm_phone(x if isinstance(x, str) else x.get("number")) for x in b.get("tracking_numbers") or []}
     for n in lbs:
         mism = []
-        if n.get("name") and textde.norm_name(n["name"]) != textde.norm_name(b.get("name")):
+        if n.get("name") and b.get("name") and textde.norm_name(n["name"]) != textde.norm_name(b.get("name")):
             mism.append("Name „%s“ statt „%s“" % (n["name"], b.get("name")))
         addr = n.get("address") or {}
         ba = b.get("address") or {}
         if isinstance(addr, dict) and addr:
-            if addr.get("streetAddress") and textde.norm_address(addr["streetAddress"]) != textde.norm_address(ba.get("street")):
+            if addr.get("streetAddress") and ba.get("street") and textde.norm_address(addr["streetAddress"]) != textde.norm_address(ba.get("street")):
                 mism.append("Straße „%s“ statt „%s“" % (addr.get("streetAddress"), ba.get("street")))
-            if addr.get("postalCode") and str(addr["postalCode"]) != str(ba.get("zip")):
+            if addr.get("postalCode") and ba.get("zip") and str(addr["postalCode"]) != str(ba.get("zip")):
                 mism.append("PLZ %s statt %s" % (addr.get("postalCode"), ba.get("zip")))
-            if addr.get("addressLocality") and textde.norm_address(addr["addressLocality"]) != textde.norm_address(ba.get("city")):
+            if addr.get("addressLocality") and ba.get("city") and textde.norm_address(addr["addressLocality"]) != textde.norm_address(ba.get("city")):
                 mism.append("Ort „%s“ statt „%s“" % (addr.get("addressLocality"), ba.get("city")))
         elif b.get("address_public") is not False:
             mism.append("Adresse fehlt im Markup")
         tel = n.get("telephone")
-        if tel and textde.norm_phone(tel) not in allowed_phones:
+        if tel and b.get("phone") and textde.norm_phone(tel) not in allowed_phones:
             mism.append("Telefon %s statt %s" % (tel, b.get("phone")))
         if not tel and b.get("phone"):
             mism.append("Telefon fehlt im Markup")
@@ -193,7 +193,7 @@ def validate_page(page: htmlx.Page, b: Optional[Dict[str, Any]], url: str, file:
                                    "Im LocalBusiness-Markup: %s. Name, Adresse und Telefon müssen überall gleich sein (Website, Markup, Google-Profil, Verzeichnisse)." % "; ".join(mism),
                                    evidence=dict(ev, snippet="; ".join(mism)[:200], value=mism), fix_hint="Regenerate JSON-LD from business.json (schema_gen.py localbusiness).",
                                    action_type="tech_fix"))
-        if want_type not in _types(n):
+        if want_type != "LocalBusiness" and want_type not in _types(n):
             out.append(cli.finding("tech.schema.type_mismatch", "tech", "P3", "Markup-Typ passt nicht zum Gewerk",
                                    "Typ %s im Markup, erwartet %s (business.json schema_type oder Gewerk)." % (", ".join(_types(n)), want_type),
                                    evidence=dict(ev, snippet=", ".join(_types(n))), action_type="tech_fix"))

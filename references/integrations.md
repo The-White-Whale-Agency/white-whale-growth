@@ -1,6 +1,6 @@
 # Optional integrations
 
-The plugin works alone. When one of these is installed, it does a step better; otherwise the plugin's own script does it. Derived from `docs/inventory/capability-map.md`; third-party text is not copied.
+The plugin works alone. When one of these is installed, it does a step better; otherwise the plugin's own script does it. Third-party text is not copied.
 
 | Step | If available | Otherwise |
 |---|---|---|

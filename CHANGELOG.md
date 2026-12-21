@@ -12,6 +12,8 @@
 - **Honest measuring:** `data/google-updates.json` lists core and spam updates and the Search Console impressions fault (2025-05-13 to 2026-04-27). Snapshots carry warnings; verdicts lower their confidence when a Google update falls inside the window, and compare clicks across the fault.
 - **New detectors:** content decay (pages losing clicks), branded vs non-branded clicks, generative AI totals.
 - **Monthly review** with the owner instead of a watcher script: `docs/monthly-review.md`.
+- **Fewer false findings** (found by auditing a real site): unknown business facts are no longer a name/address mismatch; a subtype of `LocalBusiness` fits an unknown trade; sitemap pages that no link reaches are fetched instead of called missing; saying there is no guarantee, FAQ questions and legal texts are not advertising claims; repeated terms pages are not thin copies.
+- The build research and design notes are no longer part of the repository.
 - Upgrading from 0.3.0: delete `~/.config/twwa-growth/` (old Google sign-in files) and remove the app at myaccount.google.com/permissions.
 
 ## 0.3.0 (2026-12-07)

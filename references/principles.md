@@ -107,8 +107,7 @@ Copilot и поисковые функции партнёров Bing опира�
 Tools, отдать sitemap, IndexNow при каждом выпуске. В Bing Webmaster Tools есть отчёт AI Performance
 (цитирования в Copilot). Ответы ChatGPT, Perplexity, Gemini меняются от раза к разу: мерить долей
 упоминаний по нескольким попыткам, не «позицией».
-Источники: [Bing, AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) (2026-02-10);
-`docs/research/04-aeo-geo.md`
+Источники: [Bing, AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) (2026-02-10)
 
 ## Слой 2. Лучший ответ
 
@@ -267,7 +266,7 @@ Search profile собирает сайт, соцсети и видео в одн
 SEO по Google это и помощь человеку решить, переходить ли на сайт: точный заголовок и сниппет. На
 странице: что, для кого, где, цена или как она складывается, доказательства, телефон и форма видны
 сразу. Навязчивая реклама и всплывающие окна мешают. Остальное о конверсии — опыт агентств, а не
-документы Google: `docs/research/09-cro-attribution.md`.
+документы Google.
 Источник: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
 
 **P26. Второй приоритет: что важно клиенту.** [Решение]
