@@ -14,9 +14,9 @@ Read the home page, every page that sells something, and a sample of the rest (s
 2. **Proof:** claims without numbers, names, examples, photos, reviews or guarantees the business can stand behind. Never suggest inventing any.
 3. **Search intent:** for each money search, is there one page that is clearly the answer? Missing pages, two pages competing for the same search, pages nobody could be searching for.
 4. **Sameness and spam risk:** pages that differ only by a town or product name (Google: doorway and scaled content), blocks listing towns or keywords for search (keyword stuffing), anchors stuffed with keywords, many thin pages where one strong page would do. Google assumes a page is as good as the rest of the site, so weak pages hurt the strong ones: name which to merge or remove.
-4b. **Commodity or own:** for each selling page and article, is there anything a summary of the web could not write: own project, number, photo, test, opinion of the person doing the work? "Commodity" (Google's word) is a finding; say what own material would fix it.
-5. **Trust:** who is behind this, real contact data, policies a buyer looks for (delivery, returns, cancellation, privacy).
-6. **Answer engines:** can a passage be quoted as a direct answer? Facts stated plainly, or buried in slogans and images? Are the real questions behind the money searches (whole sentences, not single words) answered inside the page? Own photos next to the text they show, with a descriptive alt?
+5. **Commodity or own:** for each selling page and article, is there anything a summary of the web could not write: own project, number, photo, test, opinion of the person doing the work? "Commodity" (Google's word) is a finding; say what own material would fix it.
+6. **Trust:** who is behind this, real contact data, policies a buyer looks for (delivery, returns, cancellation, privacy).
+7. **Answer engines:** can a passage be quoted as a direct answer? Facts stated plainly, or buried in slogans and images? Are the real questions behind the money searches (whole sentences, not single words) answered inside the page? Own photos next to the text they show, with a descriptive alt?
 
 Rules behind these checks: `references/principles.md` in the plugin root (P3, P7, P8, P13, P20, P21). Name the principle in the finding's detail.
 

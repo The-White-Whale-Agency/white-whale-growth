@@ -13,9 +13,11 @@ Talk to the user in their language, in plain words. No jargon they did not use f
 
 One change at a time, so its effect can be seen and it can be undone.
 
+Say which layer the change serves and which principle it rests on (`../../references/principles.md`): 1 access, 2 best answer, 3 known, 4 convert, 5 measure. Access comes first: a better text does nothing on a page search cannot read (P2).
+
 ## 1. Pick
 
-The user names it, or `twwa_actions.py list`. No action yet: `twwa_actions.py propose --type tech_fix --title-de "<title>" --hypothesis "<if X then Y>" --pages <path>`. Check `twwa_actions.py show <id>`: stop on `STOP`, on a block, or on risk R3 (name, address, legal text: a human does it, you only prepare and log it).
+The user names it, or `twwa_actions.py list`. A page that lost clicks (`content_decay`) is refreshed with new facts, proof and answers (P10); a new date on unchanged text is not a refresh. Spam findings (copied pages, town lists, blocks of town links, a trapped back button) are fixed by removing or merging, not by rewording. No action yet: `twwa_actions.py propose --type tech_fix --title-de "<title>" --hypothesis "<if X then Y>" --pages <path>`. Check `twwa_actions.py show <id>`: stop on `STOP`, on a block, or on risk R3 (name, address, legal text: a human does it, you only prepare and log it).
 
 ## 2. Change it on a branch
 

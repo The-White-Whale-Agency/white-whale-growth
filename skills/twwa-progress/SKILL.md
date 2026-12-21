@@ -13,15 +13,21 @@ Talk to the user in their language, in plain words. No jargon they did not use f
 
 ## "How is it going?"
 
-1. Fresh data where older than a week: `gsc.py snapshot`, `ga4.py snapshot`, `gbp.py snapshot`, `bing_wmt.py snapshot`.
+1. Fresh data where older than a week. Search Console and GA4: a connector in the session (ask first) or an export, then `gsc.py snapshot --from-json / --from-csv` and `ga4.py snapshot --from-json` (`../../references/google-access.md`). Business Profile: `gbp.py template`, fill it with the user, `gbp.py snapshot --from-file <file>`. Bing: `bing_wmt.py snapshot`. What nobody can provide is "not checked".
 2. `twwa_actions.py due`, then `measure.py evaluate --write`: compares changed pages with untouched ones. Little data means "too early", not a verdict. A loss is a candidate for undoing; propose it.
 3. `measure.py alerts`: a P1 goes to the user at once.
 4. A new score: run `audit.py collect` and `audit.py report` into a new dated audit folder; it shows the change since the last one.
 5. Say what moved, what did not, what is unknown, and one next step.
 
+Read before judging (layer 5, `../../references/principles.md` P27 to P29):
+
+- `warnings` in snapshots and in a verdict: a `data_fault` means those numbers are not comparable over that window; a `google_update` means the change may not be ours. Say so next to the number.
+- `summary` in the latest `snapshots/<date>/opportunities.json` (written by `opportunities.py detect`): `brand_split` separates people who already knew the name from people who found the site. Growth is the non-branded part; with `source: name_guess` call the split an estimate. `generative_ai`, when present, is the clicks and impressions from Google's AI answers; when absent, "not checked", not zero.
+- `content_decay` items: pages that lost clicks against an older snapshot. Name the updates in between before blaming the page.
+
 ## Next steps
 
-`opportunities.py detect`, then `plan.py candidates --json`. Pick at most five, each with its numbers; broken things first; do not repeat what already lost. Write `.twwa-growth/out/decision.json`:
+`opportunities.py detect`, then `plan.py candidates --json`. Pick at most five, each with its numbers; broken things first; do not repeat what already lost. Start each `why_de` with the layer (access, best answer, known, convert, measure). Write `.twwa-growth/out/decision.json`:
 
 ```json
 {"selected": [{"id": "<candidate id>", "why_de": "", "numbers_de": "", "confidence": "high|medium|low", "expected_de": "", "check_after_days": 28, "principles": ["P10"]}], "deferred_de": ""}
@@ -35,7 +41,7 @@ Count calls, forms, orders, not only visitors. `leads.py add` per enquiry, `lead
 
 ## Weekly (scheduled, unattended)
 
-`twwa_state.py status` (`STOP`: report only). Steps 1 to 3 above, `monitor.py crawl`, `monitor.py competitors`, `opportunities.py detect`. Send a short digest: alerts, results, proposals, what waits for whom. It never publishes, merges, sends or writes anywhere. Scheduling: `templates/monitors/`.
+`twwa_state.py status` (`STOP`: report only). An unattended run has no connector and no one to export: it pulls Google data only if the user's own credentials are in the environment, else says how old the last snapshot is. Then steps 2 and 3 above, `monitor.py crawl`, `monitor.py competitors`, `opportunities.py detect`. Send a short digest: alerts, results, proposals, what waits for whom. It never publishes, merges, sends or writes anywhere. Scheduling: `templates/monitors/`.
 
 ## Monthly report
 

@@ -36,7 +36,7 @@ Before writing, name what this page has that a summary of the web does not: a pr
 `.twwa-growth/calendar.json`: `[{"week": "2026-W50", "title": "", "target_query": "", "type": "article|service|comparison|cost|case", "status": "planned|drafted|approved|published", "url": null}]`.
 
 Build or update it from, in this order:
-1. **Almost there** pages (positions 4 to 20, or seen often and clicked rarely): `gsc.py snapshot`, `opportunities.py detect`. Improving these usually pays first.
+1. **Almost there** pages (positions 4 to 20, or seen often and clicked rarely): a fresh Search Console snapshot (`../../references/google-access.md`), then `opportunities.py detect`. Improving these usually pays first.
 2. The last audit's `market.json` topics and missing pages.
 3. Questions customers really ask (ask the user for them).
 
