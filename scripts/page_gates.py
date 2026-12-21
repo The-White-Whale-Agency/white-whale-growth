@@ -138,7 +138,7 @@ def gate_demand(state: Path, cfg: Dict[str, Any], b: Dict[str, Any], doc: Doc) -
     clusters = [c for c in kw.get("clusters") or [] if (doc.meta.get("cluster") and c.get("id") == doc.meta.get("cluster"))
                 or (c.get("target_page") and c.get("target_page") == doc.meta.get("path"))
                 or (ev.same_town(c.get("town"), town) and (not doc.meta.get("service") or c.get("service") in (None, doc.meta.get("service"))))]
-    queries = {textde.fold_umlauts(q).lower() for c in clusters for q in c.get("queries") or []}
+    queries = {textde.fold_umlauts(q).lower() for c in clusters for q in st.cluster_queries(c)}
     svc = next((s for s in b.get("services") or [] if s.get("id") == doc.meta.get("service")), None)
     terms = [x for x in ([svc.get("name")] if svc else []) + [b.get("trade") or ""] + list((b.get("voice") or {}).get("regional_terms") or []) if x]
     gsc = st.load_latest_snapshot(state, "gsc")

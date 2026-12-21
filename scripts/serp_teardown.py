@@ -169,7 +169,7 @@ def cmd_queries(args: Any) -> int:
         by_id = {c["id"]: c for c in kw.get("clusters", [])}
         for q in qs:
             cid = "td-" + st.slugify(q["query"])
-            existing = next((c for c in kw["clusters"] if q["query"] in [x.lower() for x in c.get("queries", [])]), None)
+            existing = next((c for c in kw["clusters"] if q["query"] in [x.lower() for x in st.cluster_queries(c)]), None)
             if existing:
                 existing["target"] = True
                 continue
@@ -190,7 +190,7 @@ def target_queries(state: Path) -> List[Dict[str, Any]]:
     for c in kw.get("clusters", []):
         if not c.get("target"):
             continue
-        for q in c.get("queries", [])[:1] if c.get("source") != "teardown" else c.get("queries", []):
+        for q in st.cluster_queries(c)[:1] if c.get("source") != "teardown" else st.cluster_queries(c):
             out.append({"query": q.lower(), "class": c.get("intent", "service_town"), "town": c.get("town") or (b.get("address") or {}).get("city"),
                         "service": c.get("service"), "target_page": c.get("target_page"), "cluster": c["id"]})
     if not out:
@@ -383,7 +383,7 @@ def cmd_collect(args: Any) -> int:
                 r["data"] = cache[key]
         # client page for this query
         tp = obs.get("target_page") or next((c.get("target_page") for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", [])
-                                             if obs["query"] in [q.lower() for q in c.get("queries", [])]), None) or "/"
+                                             if obs["query"] in [q.lower() for q in st.cluster_queries(c)]), None) or "/"
         curl = urljoin(b.get("url") or "", tp.split("#")[0] or "/")
         if curl not in cache:
             cache[curl] = collect_domain(curl, b, svc, obs.get("town"), cap, args.allow_private)

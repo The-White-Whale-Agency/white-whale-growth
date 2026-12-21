@@ -140,7 +140,7 @@ def cmd_evaluate(args: Any) -> int:
 def alerts(state: Path, cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
     out = []
     gsc_files = sorted(state.glob("snapshots/*/gsc.json"))
-    money = [q.lower() for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", []) if c.get("priority") == 1 for q in c.get("queries", [])]
+    money = [q.lower() for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", []) if c.get("priority") == 1 for q in st.cluster_queries(c)]
     if len(gsc_files) >= 2:
         prev, cur = st.load_json(gsc_files[-2]), st.load_json(gsc_files[-1])
         for q in money:

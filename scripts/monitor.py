@@ -148,7 +148,7 @@ def cmd_crawl(args: Any) -> int:
 def cmd_ranks(args: Any) -> int:
     state = st.require_state(args)
     gsc = st.load_latest_snapshot(state, "gsc")
-    targets = [q.lower() for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", []) if c.get("target") for q in c.get("queries", [])]
+    targets = [q.lower() for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", []) if c.get("target") for q in st.cluster_queries(c)]
     out = {"gsc": [], "provider": None}
     if gsc:
         for q in targets:

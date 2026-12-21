@@ -8,7 +8,7 @@ The per-client state lives in `.twwa-growth/` in the client repo root (override 
 |---|---|---|
 | `config.json` | decisions, caps, thresholds, connectors (below) | init, operator |
 | `business.json` | canonical facts: the single source for NAP, schema and listings; `null` = unknown, never used in copy | onboarding, operator |
-| `keywords.json` | `clusters: [{id, queries[], intent, priority, target_page, town, service, volume?, target?}]` | teardown, plan |
+| `keywords.json` | `clusters: [{id, seed, phrases[], questions[], intent, priority, target_page, town, service, volume?, target?}]`. One cluster is one need and one page: `seed` is the topic word (never a target alone), `phrases` and `questions` are what people type. `queries[]` from older files still counts | teardown, plan |
 | `prompts.json`, `competitors.json`, `backlog.json`, `offsite.json`, `reviews.json` | lists with `schema_version` | their skills |
 | `evidence/inbox/` | raw monthly project reports (text plus photo file names) | operator |
 | `evidence/projects/<yyyy-mm>-<slug>.json` | normalised Projekt-Kurzbericht | `evidence.py intake` |

@@ -195,8 +195,8 @@ def detect(state: Path) -> Dict[str, Any]:
     for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", []):
         if c.get("target") and not c.get("target_page"):
             add(kind="uncovered_cluster", action_type="new_page" if cfg.get("tier") == "scale" else "onpage_rewrite", priority_group=6,
-                cluster=c["id"], queries=c.get("queries", [])[:3],
-                reason_de="Keine Zielseite für %s" % ", ".join(c.get("queries", [])[:2]))
+                cluster=c["id"], queries=st.cluster_queries(c)[:3],
+                reason_de="Keine Zielseite für %s" % ", ".join(st.cluster_queries(c)[:2]))
     try:
         from page_gates import prune_candidates  # type: ignore
         pr = prune_candidates(state, cfg)

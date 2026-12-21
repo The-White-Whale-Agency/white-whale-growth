@@ -315,6 +315,18 @@ def load_config(state: Optional[PathLike]) -> Dict[str, Any]:
     return deep_merge(DEFAULT_CONFIG, data)
 
 
+def cluster_queries(cluster: Dict[str, Any]) -> List[str]:
+    """Every search wording of a keywords.json cluster: `queries` (older files), `phrases` and `questions`. The `seed`
+    word is left out: it names the topic and is not a target on its own."""
+    out: Dict[str, str] = {}
+    for key in ("queries", "phrases", "questions"):
+        for q in cluster.get(key) or []:
+            q = (q or "").strip()
+            if q:
+                out.setdefault(q.lower(), q)
+    return list(out.values())
+
+
 def load_business(state: Optional[PathLike]) -> Optional[Dict[str, Any]]:
     if state is None:
         return None

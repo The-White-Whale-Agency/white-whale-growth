@@ -21,7 +21,7 @@ A single word (`Dachdecker`, `SEO`) is a topic, never the target of a page. Peop
 2. Build the phrases and full questions customers really use from them, and check each against Search Console queries (`opportunities.py detect` lists long and question queries), search suggestions and the questions the user hears.
 3. Group by need: one need = one strong page. All its phrases and questions are answered inside that page (sections, plain answers in the text), not on separate pages. Google understands synonyms; chasing every wording is scaled content (P8).
 
-Keyword list: `.twwa-growth/keywords.json` (clusters with their phrases and questions).
+Keyword list: `.twwa-growth/keywords.json`: one cluster per need, with `seed` (the topic word), `phrases`, `questions` and `target_page` (one strong page). A single word is never a target.
 
 ## Pages for towns
 

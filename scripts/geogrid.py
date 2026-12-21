@@ -75,7 +75,7 @@ def cmd_run(args: Any) -> int:
         cli.die(cli.EXIT_USAGE, "business.json geo.lat/lng is required for a grid")
     size = args.size or (cfg.get("caps") or {}).get("grid_size", 7)
     kws = args.keywords or [q for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", [])
-                            if c.get("target") and c.get("intent") in ("service_town", "near_me") for q in c.get("queries", [])[:1]]
+                            if c.get("target") and c.get("intent") in ("service_town", "near_me") for q in st.cluster_queries(c)[:1]]
     kws = kws[: (cfg.get("caps") or {}).get("grid_keywords", 10)]
     pts = points(geo["lat"], geo["lng"], size, args.spacing)
     calls = len(pts) * len(kws)
