@@ -537,6 +537,14 @@ def check_robots_txt(ctx: Ctx) -> None:
               "Gesperrt: %s. Ausdrücklich erlaubt oder ohne eigene Regel: alle übrigen. Das ist eine Entscheidung des Betriebs; das Plugin ändert sie nicht (ai_bots.training = %s)." % (
                   ", ".join(blocked_t) or "keine", ctx.cfg["ai_bots"]["training"]),
               evidence=dict(ev, snippet=", ".join(blocked_t) or "keine Sperre"), action_type="robots_policy"))
+    if "google-extended" in blocked_t:
+        ctx.add(F("ai.bots.google_extended", "ai", "info", "Google-Extended gesperrt: nicht in Gemini-Antworten",
+                  "Die Sperre betrifft nicht die Google-Suche und nicht die KI-Übersichten, aber die Website wird nicht mehr als Quelle in der Gemini-App verwendet (grounding). Bewusst so entscheiden.",
+                  evidence=dict(ev, snippet="Google-Extended"), action_type="robots_policy"))
+    if http.robots_blocks_root(text, "google-agent") and "google-agent" in text.lower():
+        ctx.add(F("ai.bots.agent_blocked", "ai", "P3", "Google-Agent gesperrt",
+                  "Google-Agent handelt im Auftrag von Nutzern (z. B. buchen, bestellen). Gesperrt kann kein Agent das für Kunden tun.",
+                  evidence=dict(ev, snippet="Google-Agent"), action_type="robots_policy"))
     if not re.search(r"(?im)^\s*sitemap\s*:", text):
         ctx.add(F("tech.robots_txt.no_sitemap", "tech", "P3", "robots.txt nennt keine Sitemap",
                   "Eine Zeile `Sitemap: https://…/sitemap.xml` hilft Crawlern ohne Search-Console-Zugang (Bing, KI-Dienste).", evidence=dict(ev, snippet="Sitemap fehlt"), action_type="robots_policy"))
@@ -969,6 +977,49 @@ def check_site_level(ctx: Ctx) -> None:
     # duplicate titles and descriptions are added by run_audit
 
 
+def check_spam_risk(ctx: Ctx) -> None:
+    """Patterns Google's spam policies name (principles P8, P13, P16, P20): near-duplicate pages across the site,
+    lists of towns written for search, and blocks of links whose texts are service + town."""
+    g = ctx.cfg["thresholds"]["gates"]
+    n, limit, max_towns = int(g["shingle_size"]), float(g["similarity_max_jaccard"]), int(g["townlist_max_towns"])
+    known = list(ctx.towns or [])
+    terms = [s.lower() for s in service_terms(ctx)]
+    sh: Dict[str, Any] = {}
+    for path, info in sorted(ctx.pages.items()):
+        pg = info["page"]
+        if info["status"] != 200 or is_noindex(info):
+            continue
+        if pg.body_words >= 150 and len(sh) < 400:
+            sh[path] = textde.shingles(pg.text, n)
+        runs = textde.town_runs(pg.full_text, known) + [r for r in (textde.list_town_run(l["items"], known) for l in pg.lists) if r]
+        big = max(runs, key=len, default=[])
+        if len(big) > max_towns:
+            ctx.add(F("content.townlist", "content", "P2", "Liste von Orten auf der Seite",
+                      "%s nennt %d Orte hintereinander (%s …). Google wertet Ortslisten, die für die Suche geschrieben sind, als Keyword-Stuffing. Das Einsatzgebiet einmal in einem Satz nennen; eigene Seiten nur für Orte mit echten Projekten." % (path, len(big), ", ".join(big[:5])),
+                      evidence={"url": ctx.url_of(path), "snippet": ", ".join(big[:12]), "value": len(big)}, action_type="onpage_rewrite", priority_group=2))
+        if known and terms:
+            hits = [l for l in pg.links if (lambda s: any(k.lower() in s for k in known) and any(x in s for x in terms))(" ".join(l["text"]).lower() if isinstance(l.get("text"), list) else (l.get("text") or "").lower())]
+            if len(hits) >= max_towns:
+                sample = [(" ".join(l["text"]) if isinstance(l["text"], list) else l["text"]) for l in hits[:4]]
+                ctx.add(F("content.links.town_anchor_block", "content", "P2", "Block von Links „Leistung + Ort“",
+                          "%s hat %d Links mit Leistung und Ort im Linktext (z. B. %s). So sehen Doorway-Netze aus; Google fasst sie unter Spam. Wenige Links auf echte Ortsseiten, Linktexte nach Inhalt." % (path, len(hits), "; ".join(sample)),
+                          evidence={"url": ctx.url_of(path), "snippet": "; ".join(sample), "value": len(hits)}, action_type="onpage_rewrite", priority_group=2))
+    paths = sorted(sh)
+    pairs = []
+    for i, a in enumerate(paths):
+        for b in paths[i + 1:]:
+            j = textde.jaccard(sh[a], sh[b])
+            if j > limit:
+                pairs.append((round(j, 2), a, b))
+    if pairs:
+        pairs.sort(reverse=True)
+        ctx.add(F("content.pages.near_duplicate", "content", "P2", "Seiten mit fast gleichem Text",
+                  "%d Seitenpaar(e) teilen mehr als %d %% ihres Textes, z. B. %s und %s (%d %%). Google vermutet, dass eine Seite so gut ist wie die ganze Website: schwache Kopien ziehen alle Seiten herunter. Zusammenführen oder jede Seite mit eigenem Inhalt füllen." % (
+                      len(pairs), round(limit * 100), pairs[0][1], pairs[0][2], round(pairs[0][0] * 100)),
+                  evidence={"url": ctx.url_of(pairs[0][1]), "snippet": "%s ~ %s" % (pairs[0][1], pairs[0][2]), "value": [list(x) for x in pairs[:20]]},
+                  action_type="page_consolidate", priority_group=2))
+
+
 def run_audit(ctx: Ctx) -> Dict[str, Any]:
     ensure_business(ctx)
     check_config(ctx)
@@ -986,6 +1037,7 @@ def run_audit(ctx: Ctx) -> Dict[str, Any]:
         if len(ps) > 1:
             ctx.add(F("onpage.meta_description.duplicate", "onpage", "P3", "Gleiche Meta-Beschreibung mehrfach", "Auf %s." % ", ".join(ps), evidence={"url": ctx.url_of(ps[0]), "snippet": d[:120], "value": ps}, action_type="onpage_rewrite"))
     graph = check_links(ctx)
+    check_spam_risk(ctx)
     check_site_level(ctx)
     if not ctx.business:
         ctx.add(F("onpage.nap.not_checked", "onpage", "info", "Stammdaten nicht geprüft", "Weder business.json noch ein lesbares Impressum gefunden; NAP-Abgleich nicht geprüft.",

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Opportunity detection from the client's own data: striking-distance queries, CTR outliers, uncovered clusters,
 prune candidates, cannibalisation, long and question queries, GA4 findings (missing key events, money pages without conversions, low
-engagement, Search Console vs GA4 gap), review velocity gap, seasonal triggers, changed sources and a missing
-monthly project report. Writes snapshots/<date>/opportunities.json for plan.py."""
+engagement, Search Console vs GA4 gap), review velocity gap, seasonal triggers, changed sources, a missing
+monthly project report, and content decay (pages that lost clicks against a snapshot 60+ days older). Summaries, not
+tasks: branded vs non-branded clicks, generative AI clicks, and the data warnings of the snapshot.
+Writes snapshots/<date>/opportunities.json for plan.py."""
 from __future__ import annotations
 
 import os
@@ -102,6 +104,54 @@ def ga4_items(cfg: Dict[str, Any], gsc: Optional[Dict[str, Any]], ga: Dict[str, 
     return items
 
 
+def _page_clicks(snap: Dict[str, Any]) -> Dict[str, float]:
+    out: Dict[str, float] = {}
+    for r in snap.get("rows", []):
+        if r.get("page"):
+            out[r["page"]] = out.get(r["page"], 0) + (r.get("clicks") or 0)
+    return out
+
+
+def decay(state: Path, latest: Dict[str, Any], min_lost: int = 20, min_drop: float = 0.3, min_age: int = 60) -> List[Dict[str, Any]]:
+    """Pages whose clicks fell by min_drop and at least min_lost clicks against the newest snapshot at least
+    min_age days older. Clicks only: impressions were inflated in Search Console until 2026-04-27."""
+    end = (latest.get("range") or {}).get("end")
+    if not end:
+        return []
+    older = None
+    for f in sorted(state.glob("snapshots/*/gsc.json"), reverse=True):
+        d = st.load_json(f) or {}
+        e = (d.get("range") or {}).get("end")
+        if e and st.parse_date(e) and (st.parse_date(end) - st.parse_date(e)).days >= min_age:
+            older = d
+            break
+    if not older:
+        return []
+    now, then = _page_clicks(latest), _page_clicks(older)
+    days = lambda s: max(1, ((st.parse_date(s["range"]["end"]) - st.parse_date(s["range"]["start"])).days + 1))  # noqa: E731
+    scale = days(older) / days(latest)  # equal-length windows: 1.0
+    upd = [w["id"] for w in connect.window_warnings(older["range"]["start"], end) if w["kind"] == "google_update"]
+    out = []
+    for page, c0 in then.items():
+        c1 = now.get(page, 0) * scale
+        if c0 - c1 >= min_lost and c1 <= c0 * (1 - min_drop):
+            out.append({"page": page, "clicks_before": round(c0), "clicks_now": round(c1), "updates_between": upd})
+    return sorted(out, key=lambda x: x["clicks_now"] - x["clicks_before"])
+
+
+def summaries(gsc: Dict[str, Any]) -> Dict[str, Any]:
+    rows = gsc.get("rows", [])
+    b = sum(r.get("clicks") or 0 for r in rows if r.get("branded") is True)
+    nb = sum(r.get("clicks") or 0 for r in rows if r.get("branded") is False)
+    out: Dict[str, Any] = {"brand_split": {"branded_clicks": b, "non_branded_clicks": nb,
+                                            "source": "google" if any(r.get("branded_source") == "google" for r in rows) else "name_guess"}}
+    if gsc.get("generative_ai"):
+        out["generative_ai"] = gsc["generative_ai"].get("totals")
+    if gsc.get("warnings"):
+        out["warnings"] = gsc["warnings"]
+    return out
+
+
 def detect(state: Path) -> Dict[str, Any]:
     cfg, b = st.load_config(state), st.load_business(state) or {}
     gsc = st.load_latest_snapshot(state, "gsc")
@@ -130,6 +180,11 @@ def detect(state: Path) -> Dict[str, Any]:
                     expected=exp, reason_de="CTR %.1f %% statt erwartet ~%.1f %%: Title und Beschreibung schärfen (Ort, Leistung, Beleg)" % (100 * a["c"] / a["i"], 100 * exp))
         for c in cannibalisation(gsc.get("rows", [])):
             add(kind="cannibalisation", action_type="page_consolidate", priority_group=6, query=c["query"], pages=c["pages"], reason_de=c["advice_de"])
+        for d in decay(state, gsc)[:10]:
+            add(kind="content_decay", action_type="page_refresh", priority_group=6, page=d["page"], clicks_before=d["clicks_before"],
+                clicks_now=d["clicks_now"], reason_de="Klicks %d -> %d gegenüber dem früheren Zeitraum: Fakten, Belege und Antworten auffrischen%s" % (
+                    d["clicks_before"], d["clicks_now"], " (dazwischen: %s)" % ", ".join(d["updates_between"]) if d["updates_between"] else ""))
+        out["summary"] = summaries(gsc)
     else:
         out["not_checked"].append("gsc")
     ga = st.load_latest_snapshot(state, "ga4")

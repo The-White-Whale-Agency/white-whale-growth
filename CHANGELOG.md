@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-12-21)
+
+- **One job: optimisation.** SEO, GEO, AEO and SXO are treated as parts of one job. First goal: being found organically (Google, its AI answers, maps, other assistants). Second: what the client wants from the site. Every task names one of five layers: access, best answer, known, convert, measure.
+- **Knowledge base rewritten from Google's current documents** (`references/principles.md`, P0 to P30, each with source and date): the AI optimization guide, spam policies (scaled content, doorways, link spam, back-button hijacking, site reputation, spam reports leading to manual actions), link best practices, the Search Console API additions, Google-Extended, Google-Agent and the planned AI-training token.
+- **Searches from single words to sentences:** topic words become the phrases and questions people really type; one need = one strong page.
+- **Few strong pages:** town pages only where the business has real work and proof; no lists of towns. New site-wide checks: near-duplicate pages, town lists, blocks of "service + town" links (`site_audit.py`), back-button traps (`code_scan.py`).
+- **Backlinks:** no cap on earned links; Google's full link-spam list applies. Paid articles allowed only labelled (`sponsored`/`nofollow`), "known from" logos honest. LinkedIn and other platforms counted as mentions for AI answers.
+- **No Google login of our own.** `google_login.py`, `google_connect.py`, the bundled Analytics MCP launcher and `.mcp.json` are gone. Search Console and GA4 data come from a connector in the session (asked before use) or an export: `gsc.py snapshot --from-json / --from-csv`, `ga4.py snapshot --from-json`. Business Profile is filled by hand and edits are pasted by the user. Own credentials in the environment still work.
+- **Search Console data in full:** Google's own branded flag, the generative AI report (AI Overviews and AI Mode clicks, impressions, CTR), web multimodal (Lens, Circle to Search).
+- **Honest measuring:** `data/google-updates.json` lists core and spam updates and the Search Console impressions fault (2025-05-13 to 2026-04-27). Snapshots carry warnings; verdicts lower their confidence when a Google update falls inside the window, and compare clicks across the fault.
+- **New detectors:** content decay (pages losing clicks), branded vs non-branded clicks, generative AI totals.
+- **Monthly review** with the owner instead of a watcher script: `docs/monthly-review.md`.
+- Upgrading from 0.3.0: delete `~/.config/twwa-growth/` (old Google sign-in files) and remove the app at myaccount.google.com/permissions.
+
 ## 0.3.0 (2026-12-07)
 
 - **For any business and country.** Town, phone and WhatsApp rules apply to local businesses; German law rules to German and Austrian sites. English and Russian buttons and form questions are understood.

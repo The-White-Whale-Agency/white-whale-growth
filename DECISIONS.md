@@ -8,12 +8,25 @@ Two kinds of entries: decisions the agency owner has made, and defaults the buil
 |---|---|---|
 | Goal | First place for the client's money queries in Google organic, the map pack and AI answers. Reviews and profile basics are table stakes, not the centre | SERP teardown drives planning (since 0.3.0 part of `/twwa-audit`) |
 | Pricing and packaging | None in the plugin. It is a capability TWWA includes in its tariffs | No price keys in config, no prices in proposals or reports |
-| Google Business Profile | Full integration for TWWA's own profile and every client profile where TWWA is owner or manager: read everything, write behind the approval gate | `gbp.py`, `config.gbp.mode: "auto"`, `config.gbp.writes: "approved"` |
+| Google Business Profile | Full integration for TWWA's own profile and every client profile where TWWA is owner or manager: read everything, write behind the approval gate. **Since 0.4.0** manual by default (no own Google login): snapshot filled by hand, edits prepared and pasted; the API only with access the user already has | `gbp.py`, `config.gbp.mode: "auto"`, `config.gbp.writes: "approved"` |
 | Data vendors | No hardcoded vendor. A provider registry with a capability matrix; the best available provider is picked from the credentials present; a refresh step re-checks the market | `data/providers.json`, `providers.py` |
 | Monthly project report | Clients send photos and a few sentences every month. It is the evidence source for new pages | `evidence.py intake`, `config.owner_input.monthly_project_report: true` |
 | Monitoring | The legitimate parts of agency monitoring run as scheduled scripts without an own server | `monitor.py`, `templates/monitors/` |
 | Banned | Click and CTR bots, traffic bots, fake engagement, private blog networks, scraping Google at scale against its terms, link exchanges, review incentives and gating, fake reviews, mass doorway pages | `references/safety.md`, the linters |
 | Commits | Authored by the owner only, no co-author trailers | repository history |
+
+## Decided by the owner (2026-12-21)
+
+| Topic | Decision | Where it shows |
+|---|---|---|
+| Concept | Everything is optimisation; SEO, GEO, AEO, SXO are names of its parts. First organic findability, then what the client wants from the site | `references/principles.md` P0, P26, `skills/twwa-growth` |
+| Keywords | No single-word targets. Topic words are expanded into the phrases and full questions people type; one need = one strong page | P7, `skills/twwa-content` |
+| Pages | Only important, strong pages. A few town pages with real proof are fine; a page per town is not | P20, page gates, `content.*` checks |
+| Backlinks | The owner wanted no limits. Agreed: no cap on earned links, but Google's link-spam rules apply in full; paid press only labelled | P22, `skills/twwa-backlinks` |
+| LinkedIn | Part of the work for every client, as mentions for AI answers (not link strength) | P23 |
+| Google data | No OAuth of our own. Use official connectors found in the session, with the user's permission, or exports. The plugin's value is the knowledge | `references/google-access.md` |
+| Updates | No watcher. The owner and Claude review Google's changes monthly | `docs/monthly-review.md` |
+| Case studies, potential calculator | Not features. The work is optimising sites | none |
 
 ## Defaults chosen by the builders, owner to confirm
 

@@ -40,6 +40,11 @@ SERVER_RENDERERS = {"astro", "next", "nuxt", "gatsby", "@remix-run/react", "@sve
 HEAVY_DEPS = {"moment": "date-fns or the built-in Intl API", "jquery": "plain DOM APIs", "lodash": "lodash-es or single-method imports"}
 
 
+POPSTATE_RE = re.compile(r"(addEventListener\(\s*['\"]popstate['\"]|onpopstate\s*=)")
+BACK_TRAP_RE = re.compile(r"(history\.pushState|location\.(href|replace|assign))")
+ROUTER_RE = re.compile(r"(^|/)(router|routing)[^/]*\.", re.I)
+
+
 def F(rule: str, area: str, severity: str, title: str, detail: str, file: str = None, line: int = None, snippet: str = None,
       value: Any = None, status: str = "verified", fix: str = "") -> Dict[str, Any]:
     return cli.finding_en(rule, area, severity, title, detail, evidence={"file": file, "line": line, "snippet": snippet, "value": value},
@@ -138,6 +143,7 @@ def scan(root: Path) -> Dict[str, Any]:
     blocking: List[Tuple[str, int, str]] = []
     remote_fonts: List[Tuple[str, int]] = []
     seo_text: List[str] = []
+    back_trap: List[Tuple[str, int]] = []
 
     for p, rel in zip(files, rels):
         ext = p.suffix.lower()
@@ -180,6 +186,9 @@ def scan(root: Path) -> Dict[str, Any]:
                 remote_fonts.append((rel, line_of(text, at)))
         if ext in TEMPLATE_EXT | {".js", ".mjs", ".cjs", ".ts", ".json"}:
             seo_text.append(text)
+        m = POPSTATE_RE.search(text)
+        if m and BACK_TRAP_RE.search(text) and not ROUTER_RE.search(rel):
+            back_trap.append((rel, line_of(text, m.start())))
 
     if no_alt:
         rel, line, tag = no_alt[0]
@@ -196,6 +205,14 @@ def scan(root: Path) -> Dict[str, Any]:
         found.append(F("code.fonts.remote", "tech", "P3", "Fonts loaded from Google",
                        "Fonts come from fonts.googleapis.com: an extra connection before text appears, and in the EU a privacy question.",
                        file=rel, line=line, snippet="fonts.googleapis.com", fix="Self-host the font files."))
+
+    if back_trap:
+        rel, line = back_trap[0]
+        found.append(F("code.ux.back_button", "tech", "P2", "Possible back-button interception",
+                       "%s listens for the browser's back button and pushes or redirects to another address. Since 2026-04-13 Google treats "
+                       "back-button hijacking as spam. Fine for a real single-page router; not fine for keeping visitors on the site." % rel,
+                       file=rel, line=line, snippet="popstate + pushState/location", value=["%s:%d" % x for x in back_trap[:20]],
+                       status="hypothesis", fix="Let the back button go back. Remove the history trap."))
 
     for name in tracked_env_files(root):
         found.append(F("code.secrets.env_committed", "tech", "P1", "Environment file is committed to git",
