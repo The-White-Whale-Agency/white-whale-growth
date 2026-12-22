@@ -23,6 +23,14 @@ A single word (`Dachdecker`, `SEO`) is a topic, never the target of a page. Peop
 
 Keyword list: `.twwa-growth/keywords.json`: one cluster per need, with `seed` (the topic word), `phrases`, `questions` and `target_page` (one strong page). A single word is never a target.
 
+## Questions and price
+
+Real questions get real answers **inside** the page about that need: the question as a subheading, the answer in the first sentences, then the detail. Never a page per wording and never a block of questions written to hold keywords (P8, P16): FAQ rich results are gone (P4) and a padded block weakens the page (P20).
+
+- Keep what customers actually ask on the phone or in chat: `leads.py question "<in general words, no names>" --page <path>`. These are answers competitors do not have.
+- `opportunities.py coverage` (`--dist <built folder>` before publishing) lists the questions from `keywords.json` and from customers that the target page does not speak about. It matches words; read the passage before calling a question answered.
+- "What does it cost?" is asked about almost every service. If the business has real prices or a way the price is built, say it on the page, with what changes it. No invented figures; if the owner does not want prices shown, say so and leave it.
+
 ## Pages for towns
 
 Only where the business has real work and proof in that town (projects, photos, times, people): page gates B, C and D (`../../references/gates.md`). Usually one to five towns, not one per town on the map. The rest of the service area is named once, in a sentence, on the service page; never a list of towns written for search.

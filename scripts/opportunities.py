@@ -4,17 +4,20 @@ prune candidates, cannibalisation, long and question queries, GA4 findings (miss
 engagement, Search Console vs GA4 gap), review velocity gap, seasonal triggers, changed sources, a missing
 monthly project report, and content decay (pages that lost clicks against a snapshot 60+ days older). Summaries, not
 tasks: branded vs non-branded clicks, generative AI clicks, and the data warnings of the snapshot.
-Writes snapshots/<date>/opportunities.json for plan.py."""
+Writes snapshots/<date>/opportunities.json for plan.py.
+`coverage` lists which questions (keywords.json and leads.py question) the target page does not speak about."""
 from __future__ import annotations
 
 import os
+import re
 import sys
+import urllib.parse
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, spend, state as st  # noqa: E402
+from twwa_lib import cli, connect, htmlx, http, spend, state as st, textde  # noqa: E402
 
 
 def _curve() -> Dict[str, Any]:
@@ -242,6 +245,74 @@ def detect(state: Path) -> Dict[str, Any]:
     return out
 
 
+# words that carry no topic in a question (German and English)
+FILLER = frozenset("""was wie wo wann warum wer welche welcher welches welchen kann koennen ist sind wird werden der die das den dem des
+ein eine einen einem einer mein meine ich du sie es man wir fuer von mit bei in im am an auf zu zum zur und oder auch nicht gibt muss
+muessen darf soll brauche braucht viel viele lange oft what how where when why who which can could is are be the a an my your i you it we
+for of with at in on to and or do does did need much many long often there any""".split())
+
+
+def _stems(text: str) -> List[str]:
+    """Content words cut short, so that German and English endings do not hide a match (kostet/Kosten, dauern/dauert)."""
+    words = re.findall(r"[a-z0-9]+", textde.fold_umlauts(text or "").lower())
+    return [w[:max(4, len(w) - 3)] for w in words if w not in FILLER and len(w) > 2]
+
+
+def _says(stems: List[str], text: str) -> bool:
+    words = re.findall(r"[a-z0-9]+", textde.fold_umlauts(text or "").lower())
+    hits = sum(1 for s in stems if any(s in w for w in words))
+    return bool(stems) and hits >= len(stems) - len(stems) // 3  # one word of three may differ; two words must both be there
+
+
+def _load_page(path: str, dist: Optional[str], base: str) -> Optional[htmlx.Page]:
+    if dist:
+        rel = path.strip("/")
+        for f in ([Path(dist) / rel / "index.html", Path(dist) / (rel + ".html")] if rel else [Path(dist) / "index.html"]):
+            if f.is_file():
+                return htmlx.parse(f.read_text(encoding="utf-8", errors="replace"), path)
+        return None
+    try:
+        r = http.fetch(urllib.parse.urljoin(base, path))
+    except http.FetchError:
+        return None
+    return htmlx.parse(r.text, r.url) if r.status == 200 else None
+
+
+def coverage(state: Path, dist: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Per question: heading (a heading asks or names it), text (one passage speaks about it), missing, or no_page.
+    It finds words, not answers: the model still reads whether the answer is good."""
+    base = (st.load_business(state) or {}).get("url") or ""
+    asked = [(q, c.get("target_page"), "keywords") for c in (st.load_json(state / "keywords.json", {}) or {}).get("clusters", [])
+             for q in c.get("questions") or []]
+    asked += [(r["question"], r.get("page"), "customer") for r in st.read_jsonl(state / "questions.jsonl")]
+    pages: Dict[str, Optional[htmlx.Page]] = {}
+    out = []
+    for q, path, source in asked:
+        if path and path not in pages:
+            pages[path] = _load_page(path, dist, base)
+        page = pages.get(path) if path else None
+        stems = _stems(q)
+        if page is None:
+            status = "no_page"
+        elif any(_says(stems, h["text"]) for h in page.headings):
+            status = "heading"
+        elif any(_says(stems, b["text"]) for b in page.text_blocks):
+            status = "text"
+        else:
+            status = "missing"
+        out.append({"question": q, "page": path, "source": source, "status": status})
+    return out
+
+
+def cmd_coverage(args: Any) -> int:
+    state = st.require_state(args)
+    rows = coverage(state, args.dist)
+    open_ = [r for r in rows if r["status"] in ("missing", "no_page")]
+    cli.emit({"questions": rows, "open": len(open_)}, args, "\n".join("%-8s %-30s %s" % (r["status"], r["page"] or "-", r["question"]) for r in rows) +
+             "\n%d von %d Fragen ohne Antwort auf der Zielseite." % (len(open_), len(rows)) if rows else "Keine Fragen erfasst (keywords.json: questions; leads.py question).")
+    return cli.EXIT_OK
+
+
 def cmd_detect(args: Any) -> int:
     state = st.require_state(args)
     res = detect(state)
@@ -267,6 +338,9 @@ def main() -> int:
     subs = cli.add_subcommands(p)
     cli.add_sub(subs, "detect", "all detectors -> snapshots/<date>/opportunities.json").set_defaults(fn=cmd_detect)
     cli.add_sub(subs, "cannibalisation", "own pages competing for one query").set_defaults(fn=cmd_cannibalisation)
+    sp = cli.add_sub(subs, "coverage", "questions the target page does not speak about yet")
+    sp.add_argument("--dist", default=None, help="built site folder; without it the live pages are fetched")
+    sp.set_defaults(fn=cmd_coverage)
     args = p.parse_args()
     return args.fn(args)
 

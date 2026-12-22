@@ -2,11 +2,13 @@
 """Cookieless lead attribution without personal data. leads.jsonl stores per lead: date, channel (form, call,
 whatsapp, email, gbp_call, gbp_message), landing page, self-reported source ("Wie haben Sie uns gefunden?"),
 service, town, qualified (yes/no/unknown) and outcome. Never names, phone numbers or message text.
+`question` keeps what customers ask, in general words (questions.jsonl), so the site can answer it.
 `probe` is the synthetic form test through the honeypot path and refuses any host but the configured client domain."""
 from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -42,6 +44,20 @@ def cmd_add(args: Any) -> int:
     rec = add(state, {"channel": args.channel, "page": args.page, "source": args.source, "service": args.service, "town": args.town,
                       "qualified": args.qualified, "date": args.date})
     cli.emit(rec, args, "Lead %s erfasst." % rec["id"])
+    return cli.EXIT_OK
+
+
+CONTACT_RE = re.compile(r"\S+@\S+\.\w+|(\+|\b0)\d[\d\s/().-]{5,}\d")  # e-mail or phone number
+
+
+def cmd_question(args: Any) -> int:
+    state = st.require_state(args)
+    text = " ".join(args.text.split())
+    if CONTACT_RE.search(text):
+        cli.die(cli.EXIT_BLOCKED, "Refused: the question holds an e-mail address or phone number. Write it in general words, without names.")
+    rec = {"date": st.today(), "question": text, "channel": args.channel, "page": args.page}
+    st.append_jsonl(state / "questions.jsonl", rec)
+    cli.emit(rec, args, "Frage erfasst: %s" % text)
     return cli.EXIT_OK
 
 
@@ -150,6 +166,11 @@ def main() -> int:
     sp.add_argument("--qualified", choices=("yes", "no", "unknown"), default="unknown")
     sp.add_argument("--date", default=None)
     sp.set_defaults(fn=cmd_add)
+    sp = cli.add_sub(subs, "question", "keep a customer's question in general words (no names, no contact data)")
+    sp.add_argument("text")
+    sp.add_argument("--channel", choices=CHANNELS, default="other")
+    sp.add_argument("--page", default=None)
+    sp.set_defaults(fn=cmd_question)
     sp = cli.add_sub(subs, "import-events", "import tagged events (JSON lines)")
     sp.add_argument("file")
     sp.set_defaults(fn=cmd_import_events)
