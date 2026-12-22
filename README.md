@@ -100,11 +100,11 @@ Your project gets a folder `.twwa-growth/` with business facts, the action log, 
 
 ## Status
 
-Version 0.4.0. Scripts are covered by 192 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but not yet proven on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md) and [`DECISIONS.md`](DECISIONS.md).
+Version 0.4.0. Scripts are covered by 192 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but not yet proven on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
-The link-building tactics in `/twwa-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied. The research behind the thresholds is listed with dates in [`docs/research/sources.md`](docs/research/sources.md).
+The link-building tactics in `/twwa-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
 
 ## Third-party services
 
