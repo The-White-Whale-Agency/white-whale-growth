@@ -248,7 +248,7 @@ def detect(state: Path) -> Dict[str, Any]:
 # words that carry no topic in a question (German and English)
 FILLER = frozenset("""was wie wo wann warum wer welche welcher welches welchen kann koennen ist sind wird werden der die das den dem des
 ein eine einen einem einer mein meine ich du sie es man wir fuer von mit bei in im am an auf zu zum zur und oder auch nicht gibt muss
-muessen darf soll brauche braucht viel viele lange oft what how where when why who which can could is are be the a an my your i you it we
+muessen darf soll brauche braucht viel viele lange oft nach aus bis vor ueber unter ohne als noch schon dann denn man what how where when why who which can could is are be the a an my your i you it we
 for of with at in on to and or do does did need much many long often there any""".split())
 
 

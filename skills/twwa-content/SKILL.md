@@ -28,7 +28,7 @@ Keyword list: `.twwa-growth/keywords.json`: one cluster per need, with `seed` (t
 Real questions get real answers **inside** the page about that need: the question as a subheading, the answer in the first sentences, then the detail. Never a page per wording and never a block of questions written to hold keywords (P8, P16): FAQ rich results are gone (P4) and a padded block weakens the page (P20).
 
 - Keep what customers actually ask on the phone or in chat: `leads.py question "<in general words, no names>" --page <path>`. These are answers competitors do not have.
-- `opportunities.py coverage` (`--dist <built folder>` before publishing) lists the questions from `keywords.json` and from customers that the target page does not speak about. It matches words; read the passage before calling a question answered.
+- `opportunities.py coverage` (`--dist <built folder>` before publishing) lists the questions from `keywords.json` and from customers that the target page does not speak about. It matches words, so read the page both ways: a match is not yet a good answer, and "missing" may be answered in other words (kündigen, kündbar).
 - "What does it cost?" is asked about almost every service. If the business has real prices or a way the price is built, say it on the page, with what changes it. No invented figures; if the owner does not want prices shown, say so and leave it.
 
 ## Pages for towns

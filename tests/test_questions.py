@@ -12,6 +12,7 @@ from twwa_lib import state as st
 
 PAGE = ("<html lang=de><head><title>Dämmung</title></head><body><main><h1>Fassadendämmung</h1>"
         "<h2>Was kostet eine Fassadendämmung?</h2><p>Ab 120 Euro je Quadratmeter.</p>"
+        "<p>Wem gehört die Fassade am Ende? Ihnen.</p>"
         "<p>Die Arbeiten dauern bei einem Einfamilienhaus zwei bis drei Wochen.</p></main></body></html>")
 
 
@@ -40,6 +41,10 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(rows["wie lange dauern die arbeiten am einfamilienhaus"]["status"], "text")
         self.assertEqual(rows["gibt es eine förderung"]["status"], "missing")
         self.assertEqual(rows["welcher putz für den keller"]["status"], "no_page")
+
+    def test_prepositions_do_not_count_as_the_topic(self):
+        st.save_json(self.state / "keywords.json", {"clusters": [{"id": "d", "target_page": "/daemmung", "questions": ["wem gehört die fassade nach dem projekt"]}]})
+        self.assertEqual(self.coverage()["wem gehört die fassade nach dem projekt"]["status"], "text")
 
     def test_a_question_from_a_customer_is_recorded_and_checked(self):
         code, _, err = tu.run("leads.py", "question", "Wie oft muss man die Fassade streichen?", "--page", "/daemmung",
