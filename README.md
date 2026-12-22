@@ -1,8 +1,35 @@
 # White Whale Growth
 
+![How White Whale Growth works: your website is measured, four reviewers look at it, a skeptic tries to disprove them, you get a report and decide, the result is measured again](assets/how-it-works.gif)
+
 **A plugin for AI coding assistants that gets a website found and turns visitors into customers.** It works in Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Google Antigravity and Grok Build. For any business: local, online shop, software, content site. Existing sites and new ones.
 
 [Русская версия](README.ru.md)
+
+## What stands behind it
+
+Advice about search is everywhere, and much of it is outdated, guessed or written to sell something. Before writing the plugin we did the sorting, so that you do not have to and your assistant does not repeat myths with confidence.
+
+**What we studied**
+
+- A thorough analysis of information on the internet: Google's official documentation and that of other search and AI providers, independent tests and data studies, surveys of practitioners, and the legal rules for reviews and outreach.
+- How agencies organise this work and what comparable services do well and badly.
+- The documentation on Skills (the format AI assistants load instructions from) and many existing skills and plugins: what is worth keeping, what is useless, what would get a site penalised.
+
+**How the decisions were made**
+
+- Every rule in [the knowledge base](references/principles.md) says how strong its evidence is: an official document, a controlled test, an observation, an opinion, or our own decision. A decision is never dressed up as a fact.
+- For Google Search, Google's documentation beats any outside study. Where the evidence conflicts or ends, we say so.
+- What can be counted is counted by scripts, not guessed by the model.
+- We ran the audit on our own website, found claims that were wrong, and fixed the causes.
+
+**Why it keeps changing**
+
+Google's documents and the Skill documentation are updated often, sometimes several times a month. So every rule carries a date, and once a month we check what changed and update the plugin. An audit is only as good as what it rests on.
+
+## What it does for you
+
+One command, one full audit, five things to do first. Then it helps you do them, only with your yes, and measures whether they worked.
 
 ## Install
 
@@ -49,40 +76,39 @@ Restart, or run **Developer: Reload Window**, and check under **Customize**.
 
 ### Other tools
 
-A tool that reads [Agent Plugins](https://agent-plugins.org/compatible-clients) can load the plugin from this repository; see its own instructions. Copying single skill folders does not work, because the eight skills share the scripts at the root.
+A tool that reads [Agent Plugins](https://agent-plugins.org/compatible-clients) can load the plugin from this repository; see its own instructions. Copying single skill folders does not work, because the seven skills share the scripts at the root.
 
 | Where | What we tried ourselves |
 |---|---|
 | Claude Code | installed and in use |
-| Codex | installed, all eight skills appear, a script ran from a skill's instructions; no full audit yet |
+| Codex | version 0.5.0 installed, its skills appeared, a script ran from a skill's instructions; no full audit yet |
 | Copilot, VS Code, Antigravity, Grok Build | nothing yet: the steps above come from their documentation. Tell us what breaks |
 
 ## Use it
 
-Open your website's folder (or any folder, if you only have the address). In Claude Code type `/ww-growth`; in any other assistant say:
+Open your website's folder (or any folder, if you only have the address). In Claude Code type `/ww-audit`; in any other assistant say:
 
 ```
 Use White Whale Growth on this website.
 ```
 
-That is all you need to remember. The first time it audits everything. After that it tells you where you stand and what to do next.
+That is all you need to remember. The first time it audits everything. After that, say what you want in plain words: "check again", "what next?", "fix it", "write the page", "did it work?". Typing `/ww-audit` alone on an audited site checks everything again and shows what changed (if the last audit is under a week old, it asks first).
 
 Outside Claude Code the audit's separate reviewers and its skeptic run as your assistant's own helpers. Without helpers, one model does the roles one after another: it doubts itself less well, and the report says so.
 
-## The eight skills
+## The seven skills
 
-In Claude Code each is also a command; in other assistants name it. You do not have to.
+There is one command. The other six are picked up by the assistant when your wish calls for them; in Claude Code they are kept out of the `/` menu (other assistants may show all seven).
 
 | Skill | In one sentence |
 |---|---|
-| `/ww-growth` | Start here: picks the right step for you |
-| `/ww-audit` | Checks everything and says what to do first |
-| `/ww-fix` | Makes a change safely: separate branch, tests, your yes, live check, undo |
-| `/ww-content` | Plans and writes pages and articles from your own facts |
-| `/ww-backlinks` | Finds sites that should mention you and writes to them, only with your permission |
-| `/ww-local` | Google Maps: business profile and reviews |
-| `/ww-ai` | Whether ChatGPT, Gemini and Google's AI answers name you |
-| `/ww-progress` | Did it work: numbers, enquiries, reports |
+| `/ww-audit` | **Start here.** The one full audit: checks everything, says what to do first, leads on from there |
+| `ww-fix` | Makes a change safely: separate branch, tests, your yes, live check, undo |
+| `ww-content` | Plans and writes pages and articles from your own facts |
+| `ww-backlinks` | Finds sites that should mention you and writes to them, only with your permission |
+| `ww-local` | Google Maps: business profile and reviews |
+| `ww-ai` | Whether ChatGPT, Gemini and Google's AI answers name you |
+| `ww-progress` | Did it work: numbers, enquiries, reports |
 
 ```mermaid
 flowchart LR
@@ -136,7 +162,7 @@ Without any of these everything runs; what could not be measured is reported as 
 ## Inside
 
 ```
-skills/      the 8 skills
+skills/      the 7 skills
 agents/      4 audit reviewers, 1 skeptic, 1 writer, 1 editor
 scripts/     the measuring and guarding tools (Python standard library only)
 templates/   state folder, ready-made site pieces, schedules
@@ -148,11 +174,11 @@ Your project gets a folder `.white-whale-growth/` with business facts, the actio
 
 ## Status
 
-Version 0.5.0 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 211 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
+Version 0.6.0 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 212 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
-The link-building tactics in `/ww-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
+The link-building tactics in `ww-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
 
 ## Third-party services
 

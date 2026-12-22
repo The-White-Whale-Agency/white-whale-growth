@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("ww-growth", "ww-audit", "ww-fix", "ww-content", "ww-backlinks", "ww-local", "ww-ai", "ww-progress")
+SKILLS = ("ww-audit", "ww-fix", "ww-content", "ww-backlinks", "ww-local", "ww-ai", "ww-progress")
 AGENTS = ("ww-audit-code", "ww-audit-browser", "ww-audit-content", "ww-audit-market", "ww-audit-verifier",
           "ww-writer", "ww-quality-reviewer")
 DOCS = sorted(ROOT.glob("skills/**/*.md")) + sorted(ROOT.glob("agents/*.md")) + sorted(ROOT.glob("references/*.md")) + [ROOT / "README.md"]
@@ -38,11 +38,16 @@ def commands(path: Path):
 
 
 class LayoutTests(unittest.TestCase):
-    def test_exactly_the_eight_skills(self):
+    def test_exactly_the_seven_skills(self):
         self.assertEqual(sorted(p.name for p in (ROOT / "skills").iterdir() if p.is_dir()), sorted(SKILLS))
         for name in SKILLS:
             text = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
             self.assertTrue(text.startswith("---\nname: %s\ndescription: " % name), name)
+
+    def test_only_the_audit_is_in_the_menu(self):
+        for name in SKILLS:
+            header = (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+            self.assertEqual("user-invocable: false" in header, name != "ww-audit", name)
 
     def test_agents(self):
         self.assertEqual(sorted(p.stem for p in (ROOT / "agents").glob("*.md")), sorted(AGENTS))
@@ -50,12 +55,12 @@ class LayoutTests(unittest.TestCase):
             self.assertIn("\nname: %s\n" % name, (ROOT / "agents" / (name + ".md")).read_text(encoding="utf-8"))
 
     def test_the_router_names_every_other_skill(self):
-        text = (ROOT / "skills/ww-growth/SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills/ww-audit/SKILL.md").read_text(encoding="utf-8")
         for name in SKILLS[1:]:
             self.assertIn(name, text)
 
     def test_no_text_names_a_removed_skill(self):
-        gone = re.compile(r"ww-(check|onboard|serp-teardown|plan|ship|tech|pages|gbp|reviews|leads|ai-visibility|offsite|measure|weekly|report|writer-de)\b(?![-/])")
+        gone = re.compile(r"ww-(growth|check|onboard|serp-teardown|plan|ship|tech|pages|gbp|reviews|leads|ai-visibility|offsite|measure|weekly|report|writer-de)\b(?![-/])")
         hits = []
         for path in DOCS + sorted((ROOT / "scripts").rglob("*.py")):
             for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

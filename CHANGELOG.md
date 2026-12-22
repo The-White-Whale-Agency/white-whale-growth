@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (2026-12-22)
+
+- **Seven skills, one command.** `ww-growth` is merged into `ww-audit`: one full audit that is also the way in. Start with `/ww-audit`; `/ww-growth` no longer exists.
+- The other six skills no longer show in Claude Code's `/` menu (`user-invocable: false`). The assistant still picks them up by itself: say what you want in plain words.
+- The README now starts with what stands behind the plugin and an animated overview.
+
 ## 0.5.0 (2026-12-22)
 
 - **New name: White Whale Growth** (was twwa-growth). The plugin is `white-whale-growth`, the marketplace `white-whale`, the repository moved to `The-White-Whale-Agency/white-whale-growth`.
