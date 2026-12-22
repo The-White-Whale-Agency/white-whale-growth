@@ -3,7 +3,7 @@
 What audits and task choices rest on. It is a knowledge base, not a list of orders: the model applies a
 principle where it fits the site and its field, and names its number when it justifies a task.
 
-Sources last checked: 2026-12-21. Checked once a month.
+Sources last checked: 2026-12-21 (P31: 2026-12-22). Checked once a month.
 
 ## How to read
 
@@ -196,6 +196,15 @@ The anchor describes the target page, reads without context, is not "click here"
 keyword breaks the spam rules. Do not chain links one after another. Variety of internal anchor texts goes with
 traffic ([Zyppy, 23 million links](https://zyppy.com/seo/seo-study/), excerpts).
 Source: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10)
+
+**P31. Link out to what you trust.** [Google]
+A link to another site, for example to the source of a statement, "can help establish trustworthiness". Link
+where it helps the reader, say in the link text and the words around it what is there, and only to pages you
+trust. No `nofollow` on every external link: use it when you do not trust the page. A paid link carries
+`sponsored` or `nofollow`, a link added by visitors `ugc` or `nofollow`. A link given in return for a link is
+link exchange (P22). What we do not know: Google names no ranking gain for the page that links, so never promise one.
+Sources: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10);
+[SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
 
 ## Layer 3. Known
 

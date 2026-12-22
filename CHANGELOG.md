@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-22)
+
+- **Links to other sites** (principle P31): when to link out, how to mark paid and visitor links, and that no ranking gain is promised for it.
+
 ## 0.6.0 (2026-12-22)
 
 - **Seven skills, one command.** `ww-growth` is merged into `ww-audit`: one full audit that is also the way in. Start with `/ww-audit`; `/ww-growth` no longer exists.

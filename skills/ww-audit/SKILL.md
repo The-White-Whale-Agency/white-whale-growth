@@ -20,7 +20,7 @@ It optimises a website. SEO, GEO, AEO, SXO are names for parts of that one job; 
 1. **Be found organically**: Google results, Google's AI answers, maps, other AI assistants (ChatGPT, Copilot, Perplexity, Gemini).
 2. **What the client cares about on the site**: enquiries, sales, speed, ease of use, anything they asked for (`business.json` → `goals`).
 
-Every task belongs to one layer: 1 access (can search read and show it), 2 best answer (is this the most useful page), 3 known (do other sites, platforms and maps know the business), 4 convert (does a visitor become a customer), 5 measure (did it work, and how do we know). Name the layer when you propose a task. Rules and evidence: `../../references/principles.md` (P0 to P30, each with its source and date).
+Every task belongs to one layer: 1 access (can search read and show it), 2 best answer (is this the most useful page), 3 known (do other sites, platforms and maps know the business), 4 convert (does a visitor become a customer), 5 measure (did it work, and how do we know). Name the layer when you propose a task. Rules and evidence: `../../references/principles.md` (P0 to P31, each with its source and date).
 
 ## 0. Where does the project stand?
 

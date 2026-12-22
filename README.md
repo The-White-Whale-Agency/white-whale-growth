@@ -174,7 +174,7 @@ Your project gets a folder `.white-whale-growth/` with business facts, the actio
 
 ## Status
 
-Version 0.6.0 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 212 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
+Version 0.6.1 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 212 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
