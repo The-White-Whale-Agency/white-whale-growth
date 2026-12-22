@@ -2,6 +2,9 @@
 
 ## 0.4.1 (2026-12-22)
 
+- **No longer only for Claude Code:** a shared `plugin.json` (Agent Plugins 1.0.0) lets Codex, ChatGPT, GitHub Copilot, VS Code, Antigravity, Grok Build and other tools load the plugin; install steps are in the README. Tried in Claude Code and Codex.
+- Skills say how to find the scripts without Claude Code's path variable, and what to do when the assistant has no named helpers. Printed commands now carry the real script path.
+- Fixed: five of the eight skill headers were not valid YAML, so a strict tool would have skipped those skills.
 - **Customers' questions:** `leads.py question` keeps what people ask on the phone or in chat, without names or contact data; `opportunities.py coverage` lists the questions a target page does not speak about. Answers go inside the page about that need, and "what does it cost?" gets real figures or is left to the owner.
 - **The knowledge base is in English** (`references/principles.md`); numbers, sources and dates are unchanged.
 - **Cleaner reports:** action states and opportunity texts follow the report language, the trust area is no longer called safety, and internal names no longer appear.

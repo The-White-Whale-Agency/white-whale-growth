@@ -7,7 +7,7 @@ description: Use to see whether the work paid off, pull fresh numbers, count enq
 
 # twwa-progress
 
-If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is two directories above this file. Scripts: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"` (written below as `<name>.py`). Every script has `--help`; exit 3 = credentials missing (use the fallback it names), exit 4 = blocked by STOP, cap, approval, spend or scope (report it, never work around it).
+**Paths:** the plugin root is the folder that holds `skills/`, `scripts/`, `references/` and `agents/` (`../..` from this skill's folder). Scripts: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"` (written below as `<name>.py`). Claude Code fills that variable in; if you still see a name in braces there, put the plugin root's absolute path in its place. Every script has `--help`; exit 3 = credentials missing (use the fallback it names), exit 4 = blocked by STOP, cap, approval, spend or scope (report it, never work around it).
 
 Talk to the user in their language, in plain words. No jargon they did not use first.
 

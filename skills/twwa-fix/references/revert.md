@@ -2,7 +2,7 @@
 
 Every shipped site action can be undone with one command and the normal verification.
 
-1. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/twwa_actions.py" rollback <id>`
+1. `python3 "<plugin root>/scripts/twwa_actions.py" rollback <id>`
    - creates `twwa/rollback-<id>` from the default branch in a temporary worktree, so the current checkout is untouched
    - reverts the action's commits newest first (from the `shipped` event, or commits whose message contains `[twwa:<id>]`; merge commits are reverted against their first parent)
    - with `--build "npm run build"` it builds the branch and runs `site_audit.py dist --fail-on P1`

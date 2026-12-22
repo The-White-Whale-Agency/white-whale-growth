@@ -246,8 +246,9 @@ def propose_line(c: Dict[str, Any], item: Dict[str, Any]) -> str:
         args.append("--p1")
     if c["scope_proposal"]:
         args += ["--as-proposal", "--adds-page"]
-    # only the plugin path may expand; titles and queries come from outside text and stay literal
-    return 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/twwa_actions.py" propose ' + " ".join(shlex.quote(a) for a in args)
+    # titles and queries come from outside text: every argument is quoted, so nothing expands
+    script = str(Path(__file__).resolve().parent / "twwa_actions.py")
+    return "python3 " + " ".join(shlex.quote(a) for a in [script, "propose"] + args)
 
 
 def cmd_decide(args: Any) -> int:

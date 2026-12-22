@@ -1,29 +1,79 @@
 # twwa-growth
 
-**A Claude Code plugin that gets a website found and turns visitors into customers.** For any business: local, online shop, software, content site. Existing sites and new ones.
+**A plugin for AI coding assistants that gets a website found and turns visitors into customers.** It works in Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Google Antigravity and Grok Build. For any business: local, online shop, software, content site. Existing sites and new ones.
 
 [Русская версия](README.ru.md)
 
-## Use it
+## Install
+
+Your assistant has to be able to run commands on your computer: a chat in the browser cannot. You also need Python 3.9 or newer and git. No Python packages.
+
+### Claude Code
 
 ```
 /plugin marketplace add The-White-Whale-Agency/twwa-growth
 /plugin install twwa-growth@twwa
 ```
 
-Open your website's folder (or any folder, if you only have the address) and type:
+### Codex and the ChatGPT desktop app
 
 ```
-/twwa-growth
+codex plugin marketplace add The-White-Whale-Agency/twwa-growth
+codex plugin add twwa-growth@twwa
+```
+
+Then start a new session (restart the ChatGPT app). No `codex` command on a Mac with the ChatGPT app? Use `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex` instead. Codex blocks network access for commands by default: allow it when asked, or nothing can be measured.
+
+### GitHub Copilot CLI and VS Code
+
+```
+copilot plugin marketplace add The-White-Whale-Agency/twwa-growth
+copilot plugin install twwa-growth@twwa
+```
+
+In VS Code: Command Palette, **Chat: Install Plugin from Source**, then `https://github.com/The-White-Whale-Agency/twwa-growth`.
+
+### Google Antigravity
+
+```
+agy plugin install https://github.com/The-White-Whale-Agency/twwa-growth
+```
+
+### Grok Build (formerly Cursor)
+
+```
+git clone https://github.com/The-White-Whale-Agency/twwa-growth ~/.cursor/plugins/local/twwa-growth
+```
+
+Restart, or run **Developer: Reload Window**, and check under **Customize**.
+
+### Other tools
+
+A tool that reads [Agent Plugins](https://agent-plugins.org/compatible-clients) can load the plugin from this repository; see its own instructions. Copying single skill folders does not work, because the eight skills share the scripts at the root.
+
+| Where | What we tried ourselves |
+|---|---|
+| Claude Code | installed and in use |
+| Codex | installed, all eight skills appear, a script ran from a skill's instructions; no full audit yet |
+| Copilot, VS Code, Antigravity, Grok Build | nothing yet: the steps above come from their documentation. Tell us what breaks |
+
+## Use it
+
+Open your website's folder (or any folder, if you only have the address). In Claude Code type `/twwa-growth`; in any other assistant say:
+
+```
+Use twwa-growth on this website.
 ```
 
 That is all you need to remember. The first time it audits everything. After that it tells you where you stand and what to do next.
 
-## The eight commands
+Outside Claude Code the audit's separate reviewers and its skeptic run as your assistant's own helpers. Without helpers, one model does the roles one after another: it doubts itself less well, and the report says so.
 
-You can call each directly. You do not have to.
+## The eight skills
 
-| Command | In one sentence |
+In Claude Code each is also a command; in other assistants name it. You do not have to.
+
+| Skill | In one sentence |
 |---|---|
 | `/twwa-growth` | Start here: picks the right step for you |
 | `/twwa-audit` | Checks everything and says what to do first |
@@ -77,18 +127,16 @@ Without any of these everything runs; what could not be measured is reported as 
 
 | Source | What it adds | Setup |
 |---|---|---|
-| Google Search Console and GA4 | your real searches, visitors, enquiries | no login of ours: a connector in your Claude session (asked before use) or an export from Search Console: [`references/google-access.md`](references/google-access.md) |
+| Google Search Console and GA4 | your real searches, visitors, enquiries | no login of ours: a connector in your assistant's session (asked before use) or an export from Search Console: [`references/google-access.md`](references/google-access.md) |
 | Bing Webmaster Tools | Bing searches, index, links | API key |
 | Google Business Profile | profile data, reviews, prepared edits you paste | [`skills/twwa-local/references/gbp-api-setup.md`](skills/twwa-local/references/gbp-api-setup.md) |
 | PageSpeed Insights | speed values | optional API key |
 | Paid data providers | localised results, volumes, backlinks | `data/providers.json`; off until you set a spend cap |
 
-Requirements: Claude Code, Python 3.9 or newer, git. No Python packages.
-
 ## Inside
 
 ```
-skills/      the 8 commands
+skills/      the 8 skills
 agents/      4 audit reviewers, 1 skeptic, 1 writer, 1 editor
 scripts/     the measuring and guarding tools (Python standard library only)
 templates/   state folder, ready-made site pieces, schedules
@@ -100,7 +148,7 @@ Your project gets a folder `.twwa-growth/` with business facts, the action log, 
 
 ## Status
 
-Version 0.4.1. Scripts are covered by 198 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
+Version 0.4.1. Scripts are covered by 207 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
@@ -108,7 +156,7 @@ The link-building tactics in `/twwa-backlinks` draw on the `link-building` skill
 
 ## Third-party services
 
-- **Google data** comes from connectors you add to Claude yourself (for example Google's official [Analytics MCP](https://github.com/googleanalytics/google-analytics-mcp)) or from files you export. The plugin has no Google sign-in; no secret, token or key ships with it.
+- **Google data** comes from connectors you add to your assistant yourself (for example Google's official [Analytics MCP](https://github.com/googleanalytics/google-analytics-mcp)) or from files you export. The plugin has no Google sign-in; no secret, token or key ships with it.
 - **Client data.** If you work for others, access they grant you and any processing agreement are your responsibility.
 - Google, Google Analytics, Search Console and Google Business Profile are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
 

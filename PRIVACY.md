@@ -1,8 +1,8 @@
 # Privacy Policy: twwa-growth
 
-Last updated: 21 December 2026
+Last updated: 22 December 2026
 
-twwa-growth is a plugin for Claude Code that runs on your own computer. This policy covers the plugin. It does not cover any website.
+twwa-growth is a plugin for AI assistants (such as Claude Code or Codex) that runs on your own computer. This policy covers the plugin. It does not cover any website.
 
 ## Who is responsible
 
@@ -12,13 +12,13 @@ Lupeikin Iaroslav Sergeyevich (sole proprietor, trading as The White Whale Agenc
 
 - We run no server for this plugin. The plugin sends us no tokens, no data and no usage statistics.
 - The plugin has no Google sign-in of its own. Google data reaches it only through a connector you added yourself or a file you exported, and only read.
-- What Claude reads while working for you is processed by Anthropic under your own account.
+- What your assistant reads while working for you is processed by its provider (Anthropic for Claude Code, OpenAI for Codex, and so on) under your own account there.
 
 ## Google data
 
 Since version 0.4.0 the plugin contains no Google sign-in, no OAuth client and no Google Cloud project of ours.
 
-- **Search Console and Google Analytics 4.** If a connector for them is available in your Claude session (one you added, for example Google's official Analytics server), Claude asks you before using it and then reads, with your permission, search queries, pages, clicks, impressions, positions, and visit and key-event figures. Instead you can export files from Search Console and import them. The connector's own terms apply to the connector; a connector made by a third company sends the data through that company.
+- **Search Console and Google Analytics 4.** If a connector for them is available in your assistant's session (one you added, for example Google's official Analytics server), the assistant asks you before using it and then reads, with your permission, search queries, pages, clicks, impressions, positions, and visit and key-event figures. Instead you can export files from Search Console and import them. The connector's own terms apply to the connector; a connector made by a third company sends the data through that company.
 - **Google Business Profile.** Filled in by you from the profile, or read through access you already have. Of reviews the plugin keeps counts, ratings, dates and review IDs, not reviewer names or review texts.
 - **Your own Google credentials.** If you have them in your environment already (for example through `gcloud`), the scripts can use them to read the same data directly. The plugin never stores them.
 
@@ -32,7 +32,7 @@ Since version 0.4.0 the plugin contains no Google sign-in, no OAuth client and n
 
 ## Who else receives data
 
-**Anthropic.** The plugin works inside Claude Code. Google data that Claude reads is sent to Anthropic and handled under the terms of your own Anthropic account. Turn off the setting that allows your data to be used for model training: https://claude.ai/settings/data-privacy-controls
+**The provider of your assistant.** The plugin works inside the assistant you choose. Google data the assistant reads is sent to that provider (for example Anthropic, OpenAI, Google, GitHub or SpaceX) and handled under the terms of your own account there. Turn off the setting that allows your data to be used for model training; for Claude: https://claude.ai/settings/data-privacy-controls
 
 **Google.** Only if you use a Google connector or your own Google credentials: the data requests go to Google.
 
@@ -64,7 +64,7 @@ If you read a client's Search Console, Analytics or Business Profile, you need t
 
 ## Keeping, deleting, withdrawing
 
-- Connectors: remove them in Claude; access you granted to any app can be withdrawn at https://myaccount.google.com/permissions
+- Connectors: remove them in your assistant; access you granted to any app can be withdrawn at https://myaccount.google.com/permissions
 - Earlier versions (up to 0.3.0) stored a Google sign-in in `~/.config/twwa-growth/`. Delete `google-credentials.json`, `google-token.json` and `client_secret.json` there, and remove the app at the Google page above.
 - Reports and snapshots stay on your computer or in your repository until you delete them.
 - If you email us, we keep your message as long as needed to answer it and to meet legal retention duties.

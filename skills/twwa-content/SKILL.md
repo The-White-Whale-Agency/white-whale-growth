@@ -7,7 +7,7 @@ description: Use for articles, new pages, rewriting weak texts, improving pages 
 
 # twwa-content
 
-If `${CLAUDE_PLUGIN_ROOT}` is empty, the plugin root is two directories above this file. Scripts: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"` (written below as `<name>.py`). Every script has `--help`; exit 3 = credentials missing (use the fallback it names), exit 4 = blocked by STOP, cap, approval, spend or scope (report it, never work around it).
+**Paths:** the plugin root is the folder that holds `skills/`, `scripts/`, `references/` and `agents/` (`../..` from this skill's folder). Scripts: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/<name>.py"` (written below as `<name>.py`). Claude Code fills that variable in; if you still see a name in braces there, put the plugin root's absolute path in its place. Every script has `--help`; exit 3 = credentials missing (use the fallback it names), exit 4 = blocked by STOP, cap, approval, spend or scope (report it, never work around it).
 
 Talk to the user in their language, in plain words. No jargon they did not use first.
 
@@ -55,7 +55,7 @@ Prefer searches close to buying. One page per question, not per wording. If two 
 1. **Facts first.** Ask for what only they know: prices or how they are built, a real project, photos, numbers, an opinion. Monthly project notes: `evidence.py intake <file>`. Too little to say = ask, or drop the topic.
 2. Look at what currently wins the search: what it covers, what it misses. Do not copy it; be more useful.
 3. Draft with the agent `twwa-growth:twwa-writer` into `.twwa-growth/drafts/<action id>/` (action: `twwa_actions.py propose --type new_page` or `page_refresh`).
-4. Cold check with `twwa-growth:twwa-quality-reviewer`. A FAIL is fixed, not argued.
+4. Cold check with `twwa-growth:twwa-quality-reviewer`. A FAIL is fixed, not argued. Your tool has no such agents: follow `../../agents/twwa-writer.md` for step 3 and `../../agents/twwa-quality-reviewer.md` for this one, in a general helper if there is one; doing it yourself, check in a separate pass after the draft and tell the user the check was not independent.
 5. Show it to the user: the text, the title, the description, where it will be linked from.
 6. Publish after the yes: code project → skill `twwa-fix` (strip the `[[...]]` source markers). Connected CMS (WordPress, Shopify, other) → create it as a **draft** there first, publish when they say so. Neither → hand over the finished file with title, description, address and structured data. The plugin has no built-in CMS publisher; say so rather than pretend.
 7. Link it from at least three related pages, set `status` and `url` in the calendar, `indexnow.py submit` for the new address.
