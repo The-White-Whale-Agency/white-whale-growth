@@ -18,12 +18,12 @@ from twwa_lib import state as st
 
 class PrinciplesTests(unittest.TestCase):
     def test_principle_ids_unique_and_sourced(self):
-        text = (tu.ROOT / "references" / "principles.md").read_text(encoding="utf-8").split("\n## Как добавлять")[0]
+        text = (tu.ROOT / "references" / "principles.md").read_text(encoding="utf-8").split("\n## Adding a principle")[0]
         parts = re.split(r"^\*\*(P\d+)\.", text, flags=re.M)
         ids, blocks = parts[1::2], parts[2::2]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertGreaterEqual(len(ids), 17)
-        unsourced = [i for i, b in zip(ids, blocks) if "Источник" not in b and "http" not in b]
+        unsourced = [i for i, b in zip(ids, blocks) if "Source" not in b and "http" not in b]
         self.assertEqual(unsourced, [])
 
 

@@ -1,318 +1,309 @@
-# Принципы оптимизации twwa-growth
+# Optimisation principles of twwa-growth
 
-На чём основаны анализы и выбор задач. Это база знаний, а не набор приказов: модель применяет
-принцип там, где он подходит сайту и нише, и называет его номер в обосновании задачи.
+What audits and task choices rest on. It is a knowledge base, not a list of orders: the model applies a
+principle where it fits the site and its field, and names its number when it justifies a task.
 
-Последняя проверка источников: 2026-12-21. Проверка раз в месяц.
+Sources last checked: 2026-12-21. Checked once a month.
 
-## Как читать
+## How to read
 
-Надёжность:
+Strength of evidence:
 
-| Метка | Значит |
+| Label | Means |
 |---|---|
-| **Google** | официальный документ Google (в скобках дата «Last updated» страницы) |
-| **Microsoft** | официальный документ Bing / Microsoft |
-| **Тест** | контролируемый тест с контрольной группой |
-| **Данные** | наблюдение или корреляция; причина не доказана |
-| **Опрос** | мнение экспертов |
-| **Мнение** | пост, реклама, совет без данных |
-| **Решение** | решение владельца плагина; не факт о поиске |
+| **Google** | an official Google document (in brackets the page's "Last updated" date) |
+| **Microsoft** | an official Bing or Microsoft document |
+| **Test** | a controlled test with a control group |
+| **Data** | an observation or correlation; cause not proven |
+| **Survey** | expert opinion polled |
+| **Opinion** | a post, an advert, advice without data |
+| **Decision** | a decision of the plugin's owner; not a fact about search |
 
-Для поиска Google при споре побеждает Google. Исследования сервисов (Profound, Semrush, Ahrefs,
-Whitespark) не перебивают документ Google, а дополняют его там, где Google молчит.
+For Google Search, Google wins a dispute. Studies by vendors (Profound, Semrush, Ahrefs, Whitespark) do not
+overrule a Google document; they add to it where Google says nothing.
 
-## Что мы делаем
+## What we do
 
-**P0. Мы оптимизируем сайт. Больше ничего.** [Google + Решение]
-SEO, GEO, AEO, AI SEO, SXO: названия частей одной работы, которые возникли на волне моды. Google:
-«optimizing for generative AI search is optimizing for the search experience, and thus still SEO».
-Порядок целей:
-1. **Чтобы сайт находили органически**: обычная выдача Google, ИИ-ответы Google (AI Overviews,
-   AI Mode), карты, другие ИИ-системы (ChatGPT, Copilot, Perplexity, Gemini).
-2. **То, что важно клиенту в самом сайте**: заявки и звонки, продажи, скорость, удобство, то, о чём
-   он попросил (`business.json` → `goals`).
+**P0. We optimise a website. Nothing else.** [Google + Decision]
+SEO, GEO, AEO, AI SEO, SXO are names, born of fashion, for parts of one job. Google:
+"optimizing for generative AI search is optimizing for the search experience, and thus still SEO".
+Order of goals:
+1. **The site is found organically**: ordinary Google results, Google's AI answers (AI Overviews, AI Mode),
+   maps, other AI assistants (ChatGPT, Copilot, Perplexity, Gemini).
+2. **What matters to the client on the site itself**: enquiries and calls, sales, speed, ease of use, whatever
+   they asked for (`business.json` → `goals`).
 
-Каждая задача относится к одному из пяти слоёв и называет его:
+Every task belongs to one of five layers and names it:
 
-| Слой | Вопрос | Где работаем |
+| Layer | Question | Where the work is |
 |---|---|---|
-| 1. Доступ | Может ли поиск прочитать и показать страницу? | код, сервер, robots, Search Console |
-| 2. Лучший ответ | Лучше ли эта страница отвечает человеку, чем другие? | тексты, фото, структура, внутренние ссылки |
-| 3. Известность | Знают ли о бизнесе другие сайты, платформы, карты? | ссылки, упоминания, профиль на картах, платформы |
-| 4. Конверсия | Превращается ли посетитель в клиента? | путь к заявке, доверие, скорость |
-| 5. Измерение | Сработало ли, и откуда мы это знаем? | Search Console, аналитика, ИИ-выборки |
+| 1. Access | Can search read and show the page? | code, server, robots, Search Console |
+| 2. Best answer | Does this page answer a person better than others do? | texts, photos, structure, internal links |
+| 3. Known | Do other sites, platforms and maps know the business? | links, mentions, map profile, platforms |
+| 4. Convert | Does a visitor become a customer? | path to the enquiry, trust, speed |
+| 5. Measure | Did it work, and how do we know? | Search Console, analytics, AI samples |
 
-Источники: [Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
-[Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation); решение владельца 2026-12-21.
+Sources: [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
+[Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation); owner decision 2026-12-21.
 
-## Основы
+## Basics
 
-**P1. Секретов для первого места нет.** [Google]
-Не тратить время на: meta keywords, ключи в домене или пути (почти не влияют), «идеальную» длину
-текста, число и порядок заголовков, «штраф за дубли». E-E-A-T не фактор ранжирования.
-Сильнее всего влияет полезный, уникальный контент.
-Источник: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
+**P1. There is no secret to first place.** [Google]
+Do not spend time on: meta keywords, keywords in the domain or path (hardly any effect), an "ideal" text
+length, the number and order of headings, a "duplicate content penalty". E-E-A-T is not a ranking factor.
+Useful, unique content matters most.
+Source: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
 
-**P6. Не обещать быстрый результат.** [Google + Данные]
-Эффект: от часов до месяцев. Выводы делать не раньше, чем через несколько недель.
-У 633 новых статей первый показ в среднем через 10 дней, первая неделя на первой странице через
-154 дня ([Murkuz](https://murkuz.com/research/how-long-does-it-take-to-rank), фрагменты;
-англоязычные сайты о софте). Из случайных новых страниц 1,74 % попали в топ-10 за год
-([Ahrefs](https://ahrefs.com/blog/how-long-does-it-take-to-rank-in-google-and-how-old-are-top-ranking-pages/), фрагменты).
-Никто не может гарантировать первое место; так пишет и Google
+**P6. Do not promise fast results.** [Google + Data]
+An effect takes from hours to months. Draw conclusions no earlier than after several weeks.
+Of 633 new articles, the first impression came after 10 days on average, the first week on page one after
+154 days ([Murkuz](https://murkuz.com/research/how-long-does-it-take-to-rank), excerpts; English software
+sites). Of random new pages, 1.74 % reached the top 10 within a year
+([Ahrefs](https://ahrefs.com/blog/how-long-does-it-take-to-rank-in-google-and-how-old-are-top-ranking-pages/), excerpts).
+Nobody can guarantee first place; Google says so too
 ([Do you need an SEO](https://developers.google.com/search/docs/fundamentals/do-i-need-seo), 2026-06-05).
 
-## Слой 1. Доступ
+## Layer 1. Access
 
-**P2. Сначала страница должна быть доступна и в индексе.** [Google]
-Проверить URL Inspection, sitemap, внутренние ссылки до любой работы с текстом. Чтобы попасть в
-ИИ-ответы Google, страница должна быть в индексе и разрешена к показу со сниппетом: отдельного
-индекса «для ИИ» нет.
-Источники: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01);
-[Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
+**P2. First the page must be reachable and indexed.** [Google]
+Check URL Inspection, the sitemap and internal links before any work on the text. To appear in Google's AI
+answers a page must be indexed and allowed to show a snippet: there is no separate index "for AI".
+Sources: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01);
+[AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
 
-**P5. Не закрыть себя от ИИ случайно.** [Google]
-- В настройках Search Console включено «Search generative AI control»: без него сайт не попадает в
-  ИИ-ответы Google.
-- `Google-Extended` в robots.txt не влияет на поиск Google, но его запрет убирает сайт из ответов
-  приложения Gemini (grounding). По умолчанию не запрещать; запрет только по желанию клиента.
-- С 2027 Google собирается понимать общий токен `__usage_ai-training` (запрет обучения ИИ для всех
-  поставщиков). Это запрет обучения, не поиска.
-- `Google-Agent` (агент, который действует за пользователя) не блокировать, если бизнесу нужны заказы
-  и записи через агентов.
-Источники: [Google-Extended](https://developers.google.com/crawling/docs/google-extended) (2026-11-24);
+**P5. Do not shut yourself out of AI by accident.** [Google]
+- "Search generative AI control" must be on in the Search Console settings: without it the site does not appear
+  in Google's AI answers.
+- `Google-Extended` in robots.txt does not affect Google Search, but blocking it removes the site from the Gemini
+  app's answers (grounding). Do not block by default; only when the client wants it.
+- From 2027 Google plans to read the shared token `__usage_ai-training` (an opt-out from AI training for all
+  providers). It is about training, not search.
+- Do not block `Google-Agent` (an agent acting for a user) when the business wants orders and bookings from agents.
+Sources: [Google-Extended](https://developers.google.com/crawling/docs/google-extended) (2026-11-24);
 [AI training control](https://developers.google.com/search/blog/2026/10/ai-training-control) (2026-10-30);
 [Crawling changelog](https://developers.google.com/crawling/docs/changelog) (2026-11-17, Google-Agent)
 
-**P18. Ссылки, которые поиск видит.** [Google]
-Ссылка для Google это `<a href="...">` с настоящим адресом. Ссылки через `onclick`, `<span>`,
-`javascript:` ненадёжны. Ссылку, вставленную скриптом, проверить в отрисованном HTML. Каноникал в
-JavaScript-сайтах: тот же, что в исходном HTML, или не ставить его в исходном HTML. `noindex` не
-ставить в исходный HTML, если страница может понадобиться в индексе.
-Источники: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10);
-[Docs updates, декабрь 2025](https://developers.google.com/search/updates)
+**P18. Links that search can see.** [Google]
+For Google a link is `<a href="...">` with a real address. Links made with `onclick`, `<span>` or `javascript:`
+are unreliable. A link inserted by a script: check it in the rendered HTML. The canonical on JavaScript sites:
+the same as in the source HTML, or none in the source HTML. Do not put `noindex` in the source HTML when the
+page may have to be indexed.
+Sources: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10);
+[Docs updates, December 2025](https://developers.google.com/search/updates)
 
-**P19. Технический порядок без фанатизма.** [Google]
-Сайт хорошо работает на телефоне, быстро открывается, основной контент легко отличить от остального.
-Дубли не нарушение правил, но их стоит сократить (редирект или canonical). Ненужные адреса отдавать
-404 и убрать из sitemap; не перенаправлять 404 на главную и не закрывать их в robots.txt.
-Идеально валидный HTML не нужен.
-Источники: [Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
+**P19. Technical order without fanaticism.** [Google]
+The site works well on a phone, loads fast, and its main content is easy to tell from the rest. Duplicates break
+no rule, but reducing them is worthwhile (redirect or canonical). Addresses no longer needed answer 404 and leave
+the sitemap; do not redirect a 404 to the home page or block it in robots.txt. Perfectly valid HTML is not needed.
+Sources: [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
 [Docs updates, 2026-11-27](https://developers.google.com/search/updates)
 
-**P30. Другие ИИ-системы читают свой индекс.** [Microsoft + Данные]
-Copilot и поисковые функции партнёров Bing опираются на индекс Bing: сайт подтвердить в Bing Webmaster
-Tools, отдать sitemap, IndexNow при каждом выпуске. В Bing Webmaster Tools есть отчёт AI Performance
-(цитирования в Copilot). Ответы ChatGPT, Perplexity, Gemini меняются от раза к разу: мерить долей
-упоминаний по нескольким попыткам, не «позицией».
-Источники: [Bing, AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) (2026-02-10)
+**P30. Other AI systems read their own index.** [Microsoft + Data]
+Copilot and Bing partners' search features rest on Bing's index: verify the site in Bing Webmaster Tools, submit
+the sitemap, use IndexNow on every release. Bing Webmaster Tools has an AI Performance report (citations in
+Copilot). Answers of ChatGPT, Perplexity and Gemini change from run to run: measure the share of mentions across
+several tries, not a "position".
+Source: [Bing, AI Performance](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/) (2026-02-10)
 
-## Слой 2. Лучший ответ
+## Layer 2. Best answer
 
-**P3. Не ширпотреб, а своё.** [Google]
-Самый сильный рычаг и для выдачи, и для ИИ-ответов. Ширпотреб («7 советов покупателю») пересказывает
-общее знание. Своё: проекты, цифры, фото с объекта, разбор случая, мнение специалиста, собственная
-проверка. Google: такой контент «likely influence your website's presence in generative AI search in
-the long run more than any of the other suggestions». Держать факты свежими.
-Источники: [Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
+**P3. Not a commodity: your own.** [Google]
+The strongest lever for both results and AI answers. Commodity content ("7 tips for buyers") retells common
+knowledge. Own content: projects, numbers, photos from the site of work, a case analysed, a specialist's opinion,
+your own test. Google: such content "likely influence your website's presence in generative AI search in the
+long run more than any of the other suggestions". Keep facts fresh.
+Sources: [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
 [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation)
 
-**P4. Ничего особенного «для ИИ» не нужно.** [Google]
-Google Search не использует llms.txt и подобные файлы (не вредят и не помогают). Не нужно дробить
-текст на «кусочки», переписывать его «для машин», ловить каждую формулировку запроса, добавлять особую
-разметку. Структурированные данные не обязательны для ИИ-ответов; они нужны для расширенных сниппетов.
-FAQ rich results убраны 2026-05-07.
-Источник: [Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
+**P4. Nothing special "for AI" is needed.** [Google]
+Google Search does not use llms.txt or similar files (they neither harm nor help). There is no need to cut text
+into "chunks", rewrite it "for machines", chase every wording of a query or add special markup. Structured data
+is not required for AI answers; it is for rich results. FAQ rich results were removed on 2026-05-07.
+Source: [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
 
-**P7. Ключи: от слова к предложению.** [Google + Решение]
-Одно слово (`SEO`, `Dachdecker`) только тема, не цель страницы. Люди пишут как минимум 2–4 слова
-(«Dachdecker Potsdam Kosten»), в ИИ целые предложения («ich suche einen Dachdecker in Potsdam, der
-auch Solaranlagen montiert»); запрос в AI Mode в среднем втрое длиннее обычного. Метод:
-1. Собрать одиночные слова-темы: услуга, товар, проблема, место, слова цены и срока.
-2. Из них составить фразы и полные вопросы так, как их говорят клиенты; проверить по Search Console,
-   подсказкам и вопросам клиентов, что так действительно ищут.
-3. Сгруппировать по потребности: одна потребность = одна сильная страница, все её фразы и вопросы
-   отвечаются внутри неё (разделы, ответы в тексте).
-Google понимает синонимы и смысл, поэтому ловить каждую формулировку не нужно (P8). Декабрьское
-обновление 2026 касалось в том числе длинных и сложных вопросов; это не обещание защиты.
-Источники: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation);
-[статус обновления](https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X); решение владельца 2026-12-21.
+**P7. Keywords: from a word to a sentence.** [Google + Decision]
+A single word (`SEO`, `Dachdecker`) is only a topic, not the target of a page. People type at least two to four
+words ("Dachdecker Potsdam Kosten") and whole sentences into AI ("I am looking for a roofer in Potsdam who also
+fits solar panels"); a query in AI Mode is on average three times longer than an ordinary one. Method:
+1. Collect single topic words: service, product, problem, place, words for price and time.
+2. Build phrases and whole questions from them the way customers say them; check against Search Console,
+   suggestions and customers' questions that people really search so.
+3. Group by need: one need = one strong page, and all its phrases and questions are answered inside it
+   (sections, answers in the text).
+Google understands synonyms and meaning, so there is no need to chase every wording (P8). The December 2026
+update concerned, among other things, long and complex questions; that is not a promise of protection.
+Sources: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation);
+[status of the update](https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X); owner decision 2026-12-21.
 
-**P8. Не делать страницу под каждый вариант вопроса.** [Google]
-Отдельные страницы под каждую формулировку или под fan-out-запросы ИИ Google прямо называет
-злоупотреблением масштабным контентом, «no matter how it's created». Правила о спаме действуют и для
-ИИ-ответов (с 2026-05-15). Сначала дополнять существующие страницы.
-Источники: [Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
+**P8. Do not make a page for every variant of a question.** [Google]
+Separate pages for every wording, or for the fan-out queries of AI, are named by Google as scaled content abuse,
+"no matter how it's created". The spam rules apply to AI answers too (since 2026-05-15). Extend existing pages
+first.
+Sources: [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02);
 [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23)
 
-**P20. Мало сильных страниц лучше многих слабых.** [Google + Решение]
-Google исходит из того, что качество новой страницы равно качеству сайта: слабые страницы тянут вниз
-весь домен. Спам по Google: страницы под города, ведущие на одну страницу (doorway); блок со списком
-городов «ради позиций» (keyword stuffing); много похожих страниц ради запросов (scaled content).
-Как работаем:
-- Каждая страница нужна человеку и даёт то, чего нет на других страницах сайта.
-- Местный бизнес: страница города только там, где есть реальная работа и доказательства (проекты,
-  фото, сроки, люди) — шлюзы B, C, D в `references/gates.md`. Обычно это 1–5 городов, не 100.
-  Остальная зона обслуживания один раз названа на странице услуги или «Einsatzgebiet», без списков
-  ради поиска.
-- Слабые старые страницы сливать или удалять (шлюз H), а не плодить новые.
-Источники: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23);
-решение владельца 2026-12-21.
+**P20. Few strong pages beat many weak ones.** [Google + Decision]
+Google assumes a new page is as good as the rest of the site: weak pages pull the whole domain down. Spam by
+Google's rules: town pages that funnel to one page (doorway); a block listing towns "for ranking" (keyword
+stuffing); many similar pages made for queries (scaled content).
+How we work:
+- Every page is needed by a person and gives something no other page of the site gives.
+- Local business: a town page only where there is real work and proof (projects, photos, times, people): gates
+  B, C and D in `references/gates.md`. Usually one to five towns, not a hundred. The rest of the service area is
+  named once on the service page or an "area served" page, without lists written for search.
+- Weak old pages are merged or removed (gate H), not multiplied.
+Sources: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23);
+owner decision 2026-12-21.
 
-**P9. Новый домен начинает с узких запросов.** [Мнение]
-Услуга + город, цены, конкретная проблема клиента. «Domain Authority» метрика сторонних сервисов;
-у них нет данных ранжирования Google
+**P9. A new domain starts with narrow queries.** [Opinion]
+Service + town, prices, a customer's specific problem. "Domain Authority" is a third-party metric; its vendors
+have no Google ranking data
 ([Third-party SEO](https://developers.google.com/search/docs/fundamentals/third-party-seo), 2026-06-05).
-Смотреть на реальных конкурентов по конкретному запросу.
-Источник: совет другого веб-разработчика (2026-12-03) и разбор Claude. Не проверено на своих данных.
+Look at the real competitors for the specific query.
+Source: advice from another web developer (2026-12-03) and Claude's review. Not checked on own data.
 
-**P10. Обновлять то, что уже почти наверху.** [Данные]
-Страницы на позициях примерно 5–20. В 59 обновлениях клики выросли у 7 из 10, упали у 1 из 4
-([Search Engine Land](https://searchengineland.com/scale-seo-content-updates-claude-code-483862),
-фрагменты; один автор, сравнение до и после). Не переписывать работающую страницу целиком.
-Google с 2025-12 пишет о «малых» core-обновлениях: улучшения могут сработать и между большими.
+**P10. Update what is already near the top.** [Data]
+Pages at positions about 5 to 20. In 59 updates clicks rose for 7 in 10 and fell for 1 in 4
+([Search Engine Land](https://searchengineland.com/scale-seo-content-updates-claude-code-483862), excerpts; one
+author, before and after). Do not rewrite a whole page that works. Since 2025-12 Google mentions "smaller" core
+updates: improvements may take effect between the big ones too.
 
-**P11. Заголовок и описание: понятные и точные.** [Google + Данные]
-Title уникален, описывает страницу, при местном бизнесе с городом и названием фирмы. Meta description
-короткая, своя для каждой страницы. Реже всего Google переписывал заголовки в 51–60 знаков
-([Zyppy 2022](https://zyppy.com/seo/google-title-rewrite-study/), фрагменты). Эмодзи и сокращение
-синонимов в тестах вредили ([обзор тестов](https://wkndagency.com/blog/seo-experiments/), пересказ).
-Источник: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
+**P11. Title and description: clear and accurate.** [Google + Data]
+The title is unique and describes the page, for a local business with the town and the company name. The meta
+description is short and its own for every page. Google rewrote titles of 51 to 60 characters least often
+([Zyppy 2022](https://zyppy.com/seo/google-title-rewrite-study/), excerpts). Emoji and cutting out synonyms did
+harm in tests ([test overview](https://wkndagency.com/blog/seo-experiments/), retold).
+Source: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
 
-**P21. Свои фото и видео рядом с текстом.** [Google]
-Чёткие собственные фото рядом с текстом, к которому они относятся, с описательным alt. Каждый пятый
-поиск в AI Mode идёт голосом, фото или документом (Lens, Circle to Search): фото детали, поломки,
-результата работы с объяснением рядом дают шанс в таких поисках. Картинку для выдачи задают og:image и
-schema.org.
-Источники: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01);
+**P21. Own photos and video next to the text.** [Google]
+Sharp own photos next to the text they belong to, with a descriptive alt. One in five searches in AI Mode uses
+voice, a photo or a document (Lens, Circle to Search): a photo of a detail, a fault or a result with the
+explanation beside it has a chance there. The image for search results is set by og:image and schema.org.
+Sources: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01);
 [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation);
 [Docs updates, 2026-03-02](https://developers.google.com/search/updates)
 
-**P12. Внутренние ссылки на важные и «одинокие» страницы.** [Google + Тест]
-На каждую нужную страницу ведёт хотя бы одна ссылка с другой страницы сайта, по смыслу, из текста.
-Лимита на число ссылок нет («no magical ideal number … if you think it's too much, then it probably
-is»); с ростом числа ссылок на странице вес каждой падает (Mueller). Не ставить все страницы в футер
-и не связывать «всё со всем». +25 % на категориях большого магазина после добавления ссылок
-([SearchPilot](https://www.searchpilot.com/resources/case-studies/seo-split-test-lessons-increasing-internal-linking), фрагменты).
-Источник: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10)
+**P12. Internal links to important and "lonely" pages.** [Google + Test]
+Every page that matters gets at least one link from another page of the site, in context, from the text. There is
+no limit on the number of links ("no magical ideal number … if you think it's too much, then it probably is");
+the more links a page has, the less each weighs (Mueller). Do not put every page in the footer or link
+"everything to everything". +25 % on a large shop's categories after adding links
+([SearchPilot](https://www.searchpilot.com/resources/case-studies/seo-split-test-lessons-increasing-internal-linking), excerpts).
+Source: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10)
 
-**P13. Тексты ссылок разные, по смыслу, без набивки.** [Google + Данные]
-Анкор описывает целевую страницу, читается вне контекста, не «hier klicken». Набивать в анкоры все
-ключи нарушает правила о спаме. Ссылки не ставить цепочкой подряд. Разнообразие текстов внутренних
-ссылок связано с трафиком ([Zyppy, 23 млн ссылок](https://zyppy.com/seo/seo-study/), фрагменты).
-Источник: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10)
+**P13. Link texts vary by meaning, without stuffing.** [Google + Data]
+The anchor describes the target page, reads without context, is not "click here". Stuffing anchors with every
+keyword breaks the spam rules. Do not chain links one after another. Variety of internal anchor texts goes with
+traffic ([Zyppy, 23 million links](https://zyppy.com/seo/seo-study/), excerpts).
+Source: [Link best practices](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) (2025-12-10)
 
-## Слой 3. Известность
+## Layer 3. Known
 
-**P22. Ссылки с других сайтов: чем больше настоящих, тем лучше; поддельные вредят.** [Google]
-Потолка на заработанные ссылки нет. Ссылки дают бизнесу партнёры, поставщики, клиенты, палаты и
-союзы, пресса, подборки, справочники отрасли, собственные данные и исследования, на которые хочется
-сослаться. Ссылочный спам по Google — это не только сети доменов:
-- покупка или продажа ссылки (деньгами, товаром, услугой) без `rel="sponsored"` или `nofollow`;
-- чрезмерный обмен ссылками, страницы «партнёров» ради перекрёстных ссылок;
-- автоматические программы и сервисы, которые создают ссылки;
-- гостевые статьи и пресс-релизы с оптимизированным анкором;
-- слабые каталоги и закладки, ссылки в виджетах и футерах чужих сайтов, подписи на форумах.
-Платная статья в журнале (в том числе в крупном, например формата «contributor» или Advertorial)
-законна, если помечена: ссылка `sponsored`/`nofollow`, польза — охват и доверие, не позиции. Логотипы
-«bekannt aus» из оплаченных публикаций подавать честно (риск § 5 UWG). С 2026-04 Google может ставить
-ручные санкции по жалобам: жалоба конкурента реальна. «You should never have to link to an SEO.»
-Источники: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23);
+**P22. Links from other sites: the more real ones the better; fake ones harm.** [Google]
+There is no cap on earned links. They come from partners, suppliers, customers, chambers and associations, the
+press, round-ups, trade directories, and own data and research that people want to cite. Link spam by Google is
+more than domain networks:
+- buying or selling a link (for money, goods or services) without `rel="sponsored"` or `nofollow`;
+- excessive link exchange, "partner" pages for cross-linking;
+- automated programs and services that create links;
+- guest articles and press releases with optimised anchors;
+- weak directories and bookmarks, widget and footer links on other sites, forum signatures.
+A paid article in a magazine (also a large one, such as a "contributor" piece or advertorial) is legal when
+labelled: the link is `sponsored`/`nofollow`, the value is reach and trust, not rankings. "Known from" logos from
+paid pieces must be presented honestly (risk under § 5 UWG in Germany). Since 2026-04 Google may apply manual
+actions after spam reports: a competitor's report is real. "You should never have to link to an SEO."
+Sources: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23);
 [Do you need an SEO](https://developers.google.com/search/docs/fundamentals/do-i-need-seo) (2026-06-05);
 [Docs updates, 2026-04-14](https://developers.google.com/search/updates)
 
-**P23. Быть в разговоре: платформы и упоминания, честно.** [Google + Данные]
-ИИ-ответы Google показывают, что говорят о бизнесе в блогах, видео, соцсетях, форумах, отзывах.
-Участвовать можно и нужно, но от своего имени; скрытая оплата хороших слов «не аутентична» и не
-помогает. LinkedIn один из самых цитируемых ИИ доменов: №1 по профессиональным запросам в 6 ИИ-системах
+**P23. Take part in the conversation: platforms and mentions, honestly.** [Google + Data]
+Google's AI answers show what is said about a business in blogs, videos, social networks, forums and reviews.
+Taking part is possible and needed, but in your own name; secretly paid praise is "not authentic" and does not
+help. LinkedIn is one of the domains AI cites most: number 1 for professional queries in 6 AI systems
 ([Profound, 2026-03](https://www.tryprofound.com/blog/linkedin-is-the-most-cited-domain-for-professional-queries-in-ai-search),
-1,4 млн цитат), №2 после Reddit у Semrush
-([пересказ](https://almcorp.com/blog/linkedin-ai-search-citations-2026/)); у Ahrefs заметно ниже
-(другой способ счёта). Ссылки LinkedIn по отраслевым источникам nofollow: ценность это упоминание и
-ИИ-видимость, не ссылочный вес. Для B2B-ниш весомее, для ремесла весомее профиль на картах и отзывы;
-решать по нише. В Search Console можно подключить YouTube, Instagram, TikTok, X как platform properties,
-LinkedIn нет.
-Источник: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation)
+1.4 million citations), number 2 after Reddit at Semrush
+([retold](https://almcorp.com/blog/linkedin-ai-search-citations-2026/)); noticeably lower at Ahrefs (another way
+of counting). LinkedIn links are nofollow according to industry sources: the value is the mention and AI
+visibility, not link strength. It weighs more in B2B; for trades, the map profile and reviews weigh more: decide
+by field. YouTube, Instagram, TikTok and X can be connected to Search Console as platform properties; LinkedIn
+cannot.
+Source: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation)
 
-**P24. Favorites и Search profile.** [Google]
-Кнопка «Favorite» на сайте: тот, кто добавил сайт, чаще видит его в выдаче и в ИИ-ответах (со значком).
-Search profile собирает сайт, соцсети и видео в одном месте. Полезно для сайтов с постоянными
-читателями; местному ремеслу обычно второстепенно.
-Источник: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation)
+**P24. Favorites and Search profile.** [Google]
+The "Favorite" button on a site: whoever added it sees the site more often in results and AI answers (with a
+badge). A Search profile gathers site, social accounts and videos in one place. Useful for sites with regular
+readers; usually secondary for a local trade.
+Source: [Danny Sullivan, 2026-12-01](https://developers.google.com/search/blog/2026/12/the-ai-search-conversation)
 
-**P14. Карта: релевантность, расстояние, известность.** [Google]
-Полные и верные данные, настоящие часы (включая праздничные), фото, ответы на отзывы. ИИ-ответы Google
-берут данные о местном бизнесе из Business Profile, о товарах из Merchant Center.
-Источники: [Local ranking](https://support.google.com/business/answer/7091?hl=en);
-[Гид по ИИ-поиску](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
+**P14. Maps: relevance, distance, prominence.** [Google]
+Complete and correct data, true opening hours (holidays included), photos, answers to reviews. Google's AI
+answers take data on a local business from the Business Profile, on goods from Merchant Center.
+Sources: [Local ranking](https://support.google.com/business/answer/7091?hl=en);
+[AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) (2026-12-02)
 
-**P15. Категория, часы и услуги в Business Profile.** [Опрос]
-В опросе 47 экспертов: главная категория на 1-м месте, «открыто в момент поиска» на 5-м,
-услуги из списка Google на 22-м
-([Whitespark 2026](https://whitespark.ca/local-search-ranking-factors/), фрагменты).
-Указывать только настоящие часы.
+**P15. Category, hours and services in the Business Profile.** [Survey]
+In a survey of 47 experts: the primary category came 1st, "open at the time of the search" 5th, services from
+Google's list 22nd ([Whitespark 2026](https://whitespark.ca/local-search-ranking-factors/), excerpts).
+State true hours only.
 
-**P17. Не менять название фирмы и часы ради позиций.** [Опрос + правила Google]
-Ключевые слова в названии профиля сильно влияют по опросу Whitespark, но название должно быть
-настоящим. Фальшивые и стимулированные отзывы запрещены и для сниппетов отзывов (2026-07-24).
-Источники: [Whitespark 2026](https://whitespark.ca/local-search-ranking-factors/) (фрагменты);
+**P17. Do not change the company name or hours for ranking.** [Survey + Google rules]
+Keywords in the profile name weigh heavily in the Whitespark survey, but the name must be the real one. Fake and
+incentivised reviews are forbidden for review snippets too (2026-07-24).
+Sources: [Whitespark 2026](https://whitespark.ca/local-search-ranking-factors/) (excerpts);
 [Docs updates](https://developers.google.com/search/updates) (2026-07-24)
 
-## Слой 4. Конверсия
+## Layer 4. Convert
 
-**P25. Посетитель должен быстро понять, что делать.** [Google + Мнение]
-SEO по Google это и помощь человеку решить, переходить ли на сайт: точный заголовок и сниппет. На
-странице: что, для кого, где, цена или как она складывается, доказательства, телефон и форма видны
-сразу. Навязчивая реклама и всплывающие окна мешают. Остальное о конверсии — опыт агентств, а не
-документы Google.
-Источник: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
+**P25. A visitor must quickly understand what to do.** [Google + Opinion]
+SEO by Google also means helping a person decide whether to visit: an accurate title and snippet. On the page:
+what, for whom, where, the price or how it is built, proof, phone and form visible at once. Intrusive adverts and
+pop-ups get in the way. The rest about conversion is agency experience, not Google documents.
+Source: [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) (2026-12-01)
 
-**P26. Второй приоритет: что важно клиенту.** [Решение]
-После того как сайт находят, работаем над тем, что клиент назвал важным (скорость, дизайн, запись
-онлайн, отдельный раздел). Записать в `business.json` → `goals` и ставить эти задачи после задач
-слоёв 1–3, если клиент не решил иначе.
-Источник: решение владельца 2026-12-21.
+**P26. The second priority: what matters to the client.** [Decision]
+Once the site is found, work on what the client called important (speed, design, online booking, a separate
+section). Record it in `business.json` → `goals` and place these tasks after those of layers 1 to 3, unless the
+client decides otherwise.
+Source: owner decision 2026-12-21.
 
-## Слой 5. Измерение
+## Layer 5. Measure
 
-**P27. Search Console — данные от самого Google.** [Google]
-Сторонние инструменты не видят данные ранжирования Google и ничего не гарантируют; их «прогнозы»
-только прогнозы. Опираться на Search Console; сторонние цифры называть оценкой.
-Источник: [Third-party SEO](https://developers.google.com/search/docs/fundamentals/third-party-seo) (2026-06-05)
+**P27. Search Console is data from Google itself.** [Google]
+Third-party tools do not see Google's ranking data and guarantee nothing; their "forecasts" are only forecasts.
+Rely on Search Console; call third-party numbers estimates.
+Source: [Third-party SEO](https://developers.google.com/search/docs/fundamentals/third-party-seo) (2026-06-05)
 
-**P28. Что видно в Search Console и где ловушки.** [Google]
-- AI Mode входит в общие цифры отчёта «Эффективность»; отдельный отчёт «Generative AI» показывает
-  показы, клики и CTR в ИИ-ответах (клики с 2026-12-01; через API `scope=generativeAi`, данные с
-  2026-05-18). Позиции и запросов в нём нет; в «Insights» группы запросов и доля показов.
-- Есть фильтр брендовых запросов и тип «multimodal» (Lens, Circle to Search).
-- **С 2025-05-13 по 2026-04-27 показы завышены** (а с ними CTR и позиция); клики верны; старые данные не
-  исправлены. Сравнения через эту границу по показам не делать.
-Источники: [SC API, 2026-12-09](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms);
+**P28. What Search Console shows, and its traps.** [Google]
+- AI Mode is counted in the normal Performance numbers; a separate "Generative AI" report shows impressions,
+  clicks and CTR in AI answers (clicks since 2026-12-01; via API `scope=generativeAi`, data from 2026-05-18). It
+  has no positions or queries; "Insights" shows query groups and impression share.
+- There is a branded-query filter and a "multimodal" type (Lens, Circle to Search).
+- **From 2025-05-13 to 2026-04-27 impressions are inflated** (and with them CTR and position); clicks are
+  correct; old data was not fixed. Do not compare impressions across that boundary.
+Sources: [SC API, 2026-12-09](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms);
 [Insights, 2026-12-01](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights);
 [SA API, 2026-11-16](https://developers.google.com/search/blog/2026/11/search-analytics-api-update);
-ошибка показов: [Search Engine Roundtable](https://www.seroundtable.com/google-search-console-fix-data-logging-issue-41260.html) (пересказ страницы Google о сбоях).
+the impressions fault: [Search Engine Roundtable](https://www.seroundtable.com/google-search-console-fix-data-logging-issue-41260.html) (retelling Google's data anomalies page).
 
-**P29. Обновления Google: не путать их с нашим эффектом.** [Google]
-В 2026 четыре core-обновления (март, май, ноябрь, декабрь) и пять спам-обновлений; январь 2027 уже
-объявлен. Google советует сравнивать полную неделю после окончания обновления с неделей до начала.
-Если окно задачи пересекается с обновлением или праздниками, вывод «сработало / нет» помечать как
-ненадёжный.
-Источники: [Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history);
+**P29. Google updates: do not confuse them with our effect.** [Google]
+2026 had four core updates (March, May, November, December) and five spam updates; January 2027 is already
+announced. Google advises comparing a full week after an update ends with a week before it began. When a task's
+window overlaps an update or holidays, mark "worked / did not work" as unreliable.
+Sources: [Status Dashboard](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history);
 [SEJ, 2026-12-18](https://www.searchenginejournal.com/google-december-2026-core-update-complete/602140/)
 
-## Чего не делать
+## What not to do
 
-**P16. Не накручивать.** [Google]
-Масштабный пустой контент, doorway-страницы, набивка ключей и списков городов, скрытый текст, cloaking,
-купленный ради силы старый домен, чужой контент на сильном домене ради позиций (site reputation abuse),
-ссылочный спам (P22), перехват кнопки «назад», боты и накрутка кликов, фальшивые отзывы и упоминания.
-Источник: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23)
+**P16. Do not game.** [Google]
+Empty content at scale, doorway pages, stuffed keywords and town lists, hidden text, cloaking, an old domain
+bought for its strength, other people's content on a strong domain for ranking (site reputation abuse), link spam
+(P22), back-button hijacking, bots and faked clicks, fake reviews and mentions.
+Source: [Spam policies](https://developers.google.com/search/docs/essentials/spam-policies) (2026-11-23)
 
-## Как добавлять новое
+## Adding a principle
 
-1. Номер не переиспользовать. Устаревший принцип не удалять, а пометить «отменён» с причиной.
-2. У каждого пункта: что делать, метка надёжности, источник со ссылкой и датой, чего не знаем.
-3. Без источника принцип не добавляется. Реклама и посты идут как «Мнение», пока не проверены.
-4. После замеров на своих сайтах дописывать результат к принципу.
-5. Обновлять дату проверки; проверять раз в месяц.
+1. Never reuse a number. Do not delete an outdated principle; mark it "withdrawn" with the reason.
+2. Every entry has: what to do, the strength label, a source with link and date, and what we do not know.
+3. No source, no principle. Adverts and posts go in as "Opinion" until checked.
+4. After measurements on your own sites, add the result to the principle.
+5. Update the check date; check once a month.
