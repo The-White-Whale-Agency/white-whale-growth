@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 (2026-12-22)
+
+- **Customers' questions:** `leads.py question` keeps what people ask on the phone or in chat, without names or contact data; `opportunities.py coverage` lists the questions a target page does not speak about. Answers go inside the page about that need, and "what does it cost?" gets real figures or is left to the owner.
+- **The knowledge base is in English** (`references/principles.md`); numbers, sources and dates are unchanged.
+- **Cleaner reports:** action states and opportunity texts follow the report language, the trust area is no longer called safety, and internal names no longer appear.
+- A missing contact form is a minor point when a phone or WhatsApp link is on the page.
+- A business that appears for none of its money searches is now a finding, so visibility cannot score as clean.
+
 ## 0.4.0 (2026-12-21)
 
 - **One job: optimisation.** SEO, GEO, AEO and SXO are treated as parts of one job. First goal: being found organically (Google, its AI answers, maps, other assistants). Second: what the client wants from the site. Every task names one of five layers: access, best answer, known, convert, measure.
