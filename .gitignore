@@ -8,5 +8,5 @@ google-credentials*.json
 google-token*.json
 *-service-account*.json
 
-# Working notes (prices, own-site data, handoffs): stay on this computer
+# Local working files, not part of the plugin
 notes/

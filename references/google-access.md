@@ -11,7 +11,7 @@ The plugin ships no Google login, no OAuth client and no Cloud project. It knows
 
 Only if the user already has Google credentials in the environment (`GOOGLE_ACCESS_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `gcloud`), the scripts read the APIs directly (`twwa_lib/google_auth.py`). Never set this up for the user and never suggest creating a Cloud project for it.
 
-There is no official Google MCP server for Search Console as of 2026-12-21 (check at the monthly review, `docs/monthly-review.md`). Google's Analytics MCP needs a Google Cloud project with the Analytics Admin and Data APIs and application-default credentials: it is the user's decision whether to set that up.
+There is no official Google MCP server for Search Console as of 2026-12-21. Google's Analytics MCP needs a Google Cloud project with the Analytics Admin and Data APIs and application-default credentials: it is the user's decision whether to set that up.
 
 ## Search Console
 

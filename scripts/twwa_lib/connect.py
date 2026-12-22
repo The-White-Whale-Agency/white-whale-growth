@@ -60,7 +60,7 @@ def write_snapshot(state: Any, source: str, payload: Dict[str, Any], origin: str
 
 
 def google_calendar() -> Dict[str, Any]:
-    """data/google-updates.json: ranking updates and known Search Console data faults (kept by the monthly review)."""
+    """data/google-updates.json: ranking updates and known Search Console data faults (updated with each release)."""
     from . import spend
     return st.load_json(spend.DATA_DIR / "google-updates.json", {}) or {}
 
