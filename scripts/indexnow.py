@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""IndexNow for twwa-growth: key file management, checks and URL submission.
+"""IndexNow for White Whale Growth: key file management, checks and URL submission.
 
 IndexNow notifies Bing, Yandex, Seznam and Naver (not Google) about added, changed or removed URLs.
 Bing's index also feeds ChatGPT search and Copilot. `submit` is a dry run unless --execute is given."""
@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, http, state as st  # noqa: E402
+from ww_lib import cli, http, state as st  # noqa: E402
 
 KEY_RE = re.compile(r"^[A-Za-z0-9\-]{8,128}$")
 DEFAULT_ENDPOINT = "https://api.indexnow.org/indexnow"
@@ -110,8 +110,8 @@ def cmd_submit(args: Any) -> int:
     if args.action:
         if not state:
             cli.die(cli.EXIT_USAGE, "--action needs a state folder")
-        import twwa_actions
-        a = twwa_actions.load_actions(state).get(args.action)
+        import ww_actions
+        a = ww_actions.load_actions(state).get(args.action)
         if not a:
             cli.die(cli.EXIT_USAGE, "Unknown action id: %s" % args.action)
         urls += [site.rstrip("/") + (p if p.startswith("/") else "/" + p) for p in a.get("pages_affected") or []]
@@ -140,8 +140,8 @@ def cmd_submit(args: Any) -> int:
         cli.die(cli.EXIT_REMOTE, "IndexNow request failed: %s" % exc)
     ok = r.status in (200, 202)
     if state and args.action:
-        import twwa_actions
-        twwa_actions.log_event(state, args.action, "indexnow_submitted", urls=urls, status=r.status, ok=ok)
+        import ww_actions
+        ww_actions.log_event(state, args.action, "indexnow_submitted", urls=urls, status=r.status, ok=ok)
     meaning = {200: "accepted", 202: "accepted, key validation pending", 400: "bad request", 403: "key not valid (key file not served?)",
                422: "URLs do not belong to the host or key mismatch", 429: "too many requests"}.get(r.status, "unexpected")
     cli.emit({"ok": ok, "status": r.status, "meaning": meaning, "urls": urls}, args, "IndexNow: %s %s (%d URL(s))" % (r.status, meaning, len(urls)))

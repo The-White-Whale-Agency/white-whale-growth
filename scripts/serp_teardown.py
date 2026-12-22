@@ -4,7 +4,7 @@
 Steps: queries -> observe (provider layer, or import a manual observation) -> collect (polite fetches of the
 winners) -> score (gap per factor against the median business winner) -> winnability -> backlog (gap -> action ->
 expected time). Nothing about any real business is stored in the plugin; everything goes to
-.twwa-growth/teardowns/<date>/. Surfaces without an observation are "not_checked", never guessed.
+.white-whale-growth/teardowns/<date>/. Surfaces without an observation are "not_checked", never guessed.
 All thresholds come from config.thresholds.teardown and are tunable once learning.py has data."""
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, providers as pv, state as st  # noqa: E402
-from twwa_lib.stats import median  # noqa: E402
-from twwa_lib.textde import contains_term, contains_town, fold_umlauts, norm_name, words  # noqa: E402
+from ww_lib import cli, htmlx, http, providers as pv, state as st  # noqa: E402
+from ww_lib.stats import median  # noqa: E402
+from ww_lib.textde import contains_term, contains_town, fold_umlauts, norm_name, words  # noqa: E402
 
 DIRECTORY = ("gelbeseiten.", "dasoertliche.", "11880.", "cylex", "yelp.", "golocal.", "werkenntdenbesten.", "provenexpert.",
              "jameda.", "anwalt.de", "branchenbuch", "meinestadt.", "kennstdueinen.", "trustlocal.", "firmenabc.", "wlw.",

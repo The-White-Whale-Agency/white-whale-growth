@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agency-level learning log, outside every client repo (~/.twwa-growth/learning.jsonl or $TWWA_AGENCY_DIR).
+"""Agency-level learning log, outside every client repo (~/.white-whale-growth/learning.jsonl or $WW_AGENCY_DIR).
 Records, per measured action: client alias, vertical, trade, town-size bucket, action type, gap factor, window,
 verdict, effect against control and confidence. `summary` shows win rate and median effect by action type and
 vertical (from 5 observations); `suggest` proposes threshold and window changes. Nothing is applied automatically."""
@@ -13,12 +13,12 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
-from twwa_lib.stats import median  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
+from ww_lib.stats import median  # noqa: E402
 
 
 def log_path() -> Path:
-    base = Path(os.environ.get("TWWA_AGENCY_DIR") or os.path.expanduser("~/.twwa-growth"))
+    base = Path(os.environ.get("WW_AGENCY_DIR") or os.path.expanduser("~/.white-whale-growth"))
     base.mkdir(parents=True, exist_ok=True)
     return base / "learning.jsonl"
 
@@ -32,8 +32,8 @@ def bucket(pop: Any) -> str:
 def cmd_record(args: Any) -> int:
     state = st.require_state(args)
     b = st.load_business(state) or {}
-    import twwa_actions  # type: ignore
-    a = twwa_actions.get_action(state, args.action)
+    import ww_actions  # type: ignore
+    a = ww_actions.get_action(state, args.action)
     home = (b.get("service_area") or [{}])[0]
     alias = hashlib.sha256((b.get("url") or str(state)).encode()).hexdigest()[:10]
     try:

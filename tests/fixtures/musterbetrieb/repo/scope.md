@@ -1,6 +1,6 @@
 # Рамки тарифа: PREMIUM
 
-> Fixture für twwa-growth. Struktur wie eine echte TWWA-Scope-Datei, Inhalte fiktiv.
+> Fixture für white-whale-growth. Struktur wie eine echte Agentur-Scope-Datei, Inhalte fiktiv.
 > Ausnahmen trägt nur der Agenturinhaber von Hand ein.
 
 ## Входит (всё из Basic, плюс)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Page quality gates A to H for twwa-growth (spec section 10).
+"""Page quality gates A to H for White Whale Growth (spec section 10).
 
 A demand, B service relationship, C local evidence, D distinctness (swap test, shingle similarity, town
 lists), E usefulness (thin flag), F facts and law (provenance and legal lint), G ramp and pilot, H prune.
@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, state as st, textde  # noqa: E402
 import evidence as ev  # noqa: E402
 import legal_lint  # noqa: E402
 import style_lint_de  # noqa: E402
@@ -81,7 +81,7 @@ class Doc:
 
         for ln in lines[start:]:
             s = ln.strip()
-            if re.match(r"^<div[^>]*data-twwa-shared", s):
+            if re.match(r"^<div[^>]*data-(?:ww|twwa)-shared", s):
                 flush()
                 shared += 1
                 continue
@@ -445,8 +445,8 @@ def _indexed_pages(state: Path) -> Tuple[int, str]:
 def ramp_status(state: Path, cfg: Dict[str, Any], add: int = 1, exclude: Optional[str] = None) -> Dict[str, Any]:
     """Gate G: new indexable pages this week and month against max(2, 10% of indexed pages) and 8 per month for small sites."""
     g = cfg["thresholds"]["gates"]
-    import twwa_actions
-    acts = twwa_actions.load_actions(state)
+    import ww_actions
+    acts = ww_actions.load_actions(state)
     today = st.today_date()
     week = month = 0
     for k, a in acts.items():
@@ -471,8 +471,8 @@ def ramp_status(state: Path, cfg: Dict[str, Any], add: int = 1, exclude: Optiona
 
 def pilot_status(state: Path, cfg: Dict[str, Any], template: str) -> Dict[str, Any]:
     g = cfg["thresholds"]["gates"]
-    import twwa_actions
-    acts = [a for a in twwa_actions.load_actions(state).values() if a.get("template") == template and a.get("type") == "new_page" and a.get("shipped_at")]
+    import ww_actions
+    acts = [a for a in ww_actions.load_actions(state).values() if a.get("template") == template and a.get("type") == "new_page" and a.get("shipped_at")]
     pages: List[Tuple[str, Optional[_dt.date]]] = []
     for a in acts:
         for p in a.get("pages_affected") or []:
@@ -509,8 +509,8 @@ def gate_ramp(state: Path, cfg: Dict[str, Any], b: Dict[str, Any], doc: Doc, act
     reason = r["reason_de"]
     template = doc.meta.get("template")
     if action_id:
-        import twwa_actions
-        a = twwa_actions.load_actions(state).get(action_id) or {}
+        import ww_actions
+        a = ww_actions.load_actions(state).get(action_id) or {}
         template = template or a.get("template")
     if template:
         p = pilot_status(state, cfg, template)
@@ -523,7 +523,7 @@ def gate_ramp(state: Path, cfg: Dict[str, Any], b: Dict[str, Any], doc: Doc, act
 
 def prune_candidates(state: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
     g = cfg["thresholds"]["gates"]
-    import twwa_actions
+    import ww_actions
     gsc = st.load_latest_snapshot(state, "gsc")
     if gsc is None:
         return {"checked": False, "reason_de": "nicht geprüft: kein GSC-Snapshot", "candidates": [], "templates": []}
@@ -538,7 +538,7 @@ def prune_candidates(state: Path, cfg: Dict[str, Any]) -> Dict[str, Any]:
     cands = []
     templates: Dict[str, Dict[str, int]] = {}
     insp = gsc.get("inspection") or []
-    for a in twwa_actions.load_actions(state).values():
+    for a in ww_actions.load_actions(state).values():
         if a.get("type") != "new_page" or not a.get("shipped_at") or a.get("state") in ("reverted", "superseded"):
             continue
         d = st.parse_date(a["shipped_at"])
@@ -610,9 +610,9 @@ def cmd_run(args: Any) -> int:
     if first:
         lines.append("Erster Fehlschlag: Gate %s (%s), Wert %s, Schwelle %s.\nBacklog-Grund: %s" % (first["gate"], first["name"], first["value"], first["threshold"], first["reason_de"]))
     if args.action and not args.no_record:
-        import twwa_actions
-        if args.action in twwa_actions.load_actions(state):
-            twwa_actions.log_event(state, args.action, "gates", ok=first is None, page=str(doc.path),
+        import ww_actions
+        if args.action in ww_actions.load_actions(state):
+            ww_actions.log_event(state, args.action, "gates", ok=first is None, page=str(doc.path),
                                    failed=[{"gate": r["gate"], "name": r["name"], "reason_de": r["reason_de"]} for r in results if not r["ok"]])
             if first:
                 bl = st.load_json(state / "backlog.json", {"schema_version": 1, "items": []}) or {"schema_version": 1, "items": []}
@@ -674,7 +674,7 @@ def cmd_prune(args: Any) -> int:
 
 
 def build_parser() -> Any:
-    p = cli.base_parser(__doc__, "example:\n  python3 scripts/page_gates.py run --page .twwa-growth/drafts/2026-11-a05/seite.md --action 2026-11-a05\n"
+    p = cli.base_parser(__doc__, "example:\n  python3 scripts/page_gates.py run --page .white-whale-growth/drafts/2026-11-a05/seite.md --action 2026-11-a05\n"
                                  "  python3 scripts/page_gates.py swap --page dist/fassadensanierung-nachbarstadt.html --json")
     subs = cli.add_subcommands(p)
 

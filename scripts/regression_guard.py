@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression guard for twwa-growth (spec 12a).
+"""Regression guard for White Whale Growth (spec 12a).
 
 baseline   record, per sitemap URL and money page: status, final URL, canonical, indexability (meta and
            header), title, H1, schema types, a hash of the NAP fields, primary call to action, phone link,
@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st, textde  # noqa: E402
 import site_audit  # noqa: E402
 
 CTA_RE = site_audit.CTA_RE
@@ -331,14 +331,14 @@ def cmd_run(args: Any) -> int:
 
 def cmd_verify(args: Any) -> int:
     state = st.require_state(args)
-    import twwa_actions
-    acts = twwa_actions.load_actions(state)
+    import ww_actions
+    acts = ww_actions.load_actions(state)
     a = acts.get(args.action)
     if a is None:
         cli.die(cli.EXIT_USAGE, "Unknown action id: %s" % args.action)
     _, findings, extra = _run(args, a.get("pages_affected") or ["/"])
     p1 = [f for f in findings if f["severity"] == "P1"]
-    twwa_actions.log_event(state, args.action, "live_verified", ok=not cli.at_or_above(findings, args.fail_on), p1=len(p1), findings=[f["id"] for f in findings][:30])
+    ww_actions.log_event(state, args.action, "live_verified", ok=not cli.at_or_above(findings, args.fail_on), p1=len(p1), findings=[f["id"] for f in findings][:30])
     nc = extra.pop("not_checked")
     extra.pop("state", None)
     extra["action_id"] = args.action

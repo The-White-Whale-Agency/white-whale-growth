@@ -4,7 +4,7 @@ The plugin works alone. When one of these is installed, it does a step better; o
 
 | Step | If available | Otherwise |
 |---|---|---|
-| Manual SERP, map-pack and AI observations | a browser tool (chrome-devtools MCP, Claude in Chrome) with geolocation set to the town | the operator's browser, procedure in `skills/twwa-audit/references/method.md` |
+| Manual SERP, map-pack and AI observations | a browser tool (chrome-devtools MCP, Claude in Chrome) with geolocation set to the town | the operator's browser, procedure in `skills/ww-audit/references/method.md` |
 | Lab vitals | chrome-devtools `performance_*` / `lighthouse_audit` | `psi.py` (keyless at low volume) |
 | Search Console and GA4 | a Search Console or Analytics connector in the session (Google's own first; ask before use) | export from the interface, imported by `gsc.py` / `ga4.py` (see `references/google-access.md`) |
 | Vercel analytics and deployments | Vercel MCP `aggregate_pageviews`, `count_events`, `list_deployments`, `get_runtime_errors` | `vercel_analytics.py` (deployments via token; analytics imported) |

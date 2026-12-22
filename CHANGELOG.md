@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (2026-12-22)
+
+- **New name: White Whale Growth** (was twwa-growth). The plugin is `white-whale-growth`, the marketplace `white-whale`, the repository moved to `The-White-Whale-Agency/white-whale-growth`.
+- The eight skills and the helpers start with `ww-` instead of `twwa-`; start with `/ww-growth`.
+- New data folder `.white-whale-growth/`. A project that already has `.twwa-growth/` keeps using it.
+- Still read from older projects: `TWWA-SCOPE.md`, approvals by role `twwa`, `[twwa:<id>]` commits and `twwa/<id>` branches, `twwa_sends`, `data-twwa-shared`. The form test sends the old and the new flag, so a handler installed earlier does not mistake it for a real enquiry.
+- Also renamed: the scripts (`ww_state.py`, `ww_actions.py`), the variables `WW_*`, branches `ww/<id>`, the commit tag `[ww:<id>]`, the approval role `operator`, the sender `agency`.
+- **Upgrading from 0.4.x:** remove `twwa-growth` and its marketplace, then install again as the README says.
+
 ## 0.4.1 (2026-12-22)
 
 - **No longer only for Claude Code:** a shared `plugin.json` (Agent Plugins 1.0.0) lets Codex, ChatGPT, GitHub Copilot, VS Code, Antigravity, Grok Build and other tools load the plugin; install steps are in the README. Tried in Claude Code and Codex.

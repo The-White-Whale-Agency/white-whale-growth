@@ -12,8 +12,8 @@ from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, http, spend, state as st  # noqa: E402
-from twwa_lib import providers as pv  # noqa: E402
+from ww_lib import cli, http, spend, state as st  # noqa: E402
+from ww_lib import providers as pv  # noqa: E402
 
 
 def _state(args: Any) -> Any:

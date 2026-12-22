@@ -11,12 +11,12 @@ from argparse import Namespace
 from pathlib import Path
 from unittest import mock
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import ga4
 import gsc
 import opportunities
-from twwa_lib import connect, google_auth, http, state as st
+from ww_lib import connect, google_auth, http, state as st
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,7 +38,7 @@ class NoOwnLoginTests(unittest.TestCase):
 class GscImportTests(unittest.TestCase):
     def setUp(self):
         self.c = tu.TempClient()
-        self.d = Path(tempfile.mkdtemp(prefix="twwa-in-"))
+        self.d = Path(tempfile.mkdtemp(prefix="ww-in-"))
 
     def tearDown(self):
         shutil.rmtree(self.c.tmp, ignore_errors=True)

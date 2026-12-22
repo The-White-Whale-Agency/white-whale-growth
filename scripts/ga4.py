@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, google_auth, state as st  # noqa: E402
+from ww_lib import cli, connect, google_auth, state as st  # noqa: E402
 
 DATA_API = "https://analyticsdata.googleapis.com/v1beta"
 ADMIN_API = "https://analyticsadmin.googleapis.com/v1beta"

@@ -9,11 +9,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu
+import ww_testutil as tu
 
 import opportunities
 import plan
-from twwa_lib import state as st
+from ww_lib import state as st
 
 
 class PrinciplesTests(unittest.TestCase):
@@ -101,9 +101,9 @@ class ProfileAndAiControlTests(unittest.TestCase):
 
 class AnchorTests(unittest.TestCase):
     def audit(self, anchors):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-anchor-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-anchor-"))
         self.addCleanup(shutil.rmtree, tmp, True)
-        state = tmp / ".twwa-growth"
+        state = tmp / ".white-whale-growth"
         st.save_json(state / "config.json", {"site": {"money_pages": ["/leistung"]}})
         dist = tmp / "dist"
         pages = {"index": anchors[0], "a": anchors[1], "b": anchors[2], "leistung": None}
@@ -253,7 +253,7 @@ class DecisionTests(Planning):
     def test_valid_decision_is_recorded_and_remembered(self):
         code, out, err = self.decide(self.doc(self.p1, "opp:striking_distance:q1"))
         self.assertEqual(code, 0, err)
-        self.assertEqual(out.count("twwa_actions.py"), 2)
+        self.assertEqual(out.count("ww_actions.py"), 2)
         self.assertIn("--p1", out)
         self.assertIn("--window 28", out)
         lines = (self.c.state / "decisions.jsonl").read_text(encoding="utf-8").splitlines()
@@ -292,7 +292,7 @@ class RunningWorkTests(Planning):
         code, out, err = tu.run("plan.py", "--state", str(self.c.state), "decide", "--file", str(path))
         self.assertEqual(code, 0, err)
         for line in out.strip().splitlines():
-            code, o, e = tu.run("twwa_actions.py", "--state", str(self.c.state), *shlex.split(line)[2:])
+            code, o, e = tu.run("ww_actions.py", "--state", str(self.c.state), *shlex.split(line)[2:])
             self.assertEqual(code, 0, o + e)
 
     def ids(self):

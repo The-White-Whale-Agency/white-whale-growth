@@ -7,11 +7,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import legal_lint
 import schema_gen
-from twwa_lib import htmlx
+from ww_lib import htmlx
 
 HOST = "https://acme.example"
 LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Acme",'
@@ -65,7 +65,7 @@ class ClaimTests(unittest.TestCase):
 
 class TranslatedLegalTests(unittest.TestCase):
     def test_terms_shown_on_two_addresses_are_not_thin_copies(self):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-legal-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-legal-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         text = "<p>%s</p>" % ("Der Auftraggeber zahlt die vereinbarte Vergütung innerhalb von vierzehn Tagen nach Zugang der Rechnung. " * 30)
         for rel in ("agb", "en/terms"):
@@ -77,7 +77,7 @@ class TranslatedLegalTests(unittest.TestCase):
 
 class SitemapTests(unittest.TestCase):
     def test_a_sitemap_page_without_a_link_is_fetched_not_called_broken(self):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-sm-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-sm-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         locs = "".join("<url><loc>%s</loc></url>" % u for u in (HOST + "/", HOST + "/en", HOST + "/gone"))
         responses = {HOST + "/": {"text": page("Start")}, HOST + "/en": {"text": page("English")},
@@ -94,7 +94,7 @@ class SitemapTests(unittest.TestCase):
 
 class ContactWithoutFormTests(unittest.TestCase):
     def severity(self, body):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-cf-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-cf-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         fixture = tmp / "http.json"
         fixture.write_text(json.dumps({"responses": {HOST + "/": {"text": page(body)}}}), encoding="utf-8")
@@ -109,7 +109,7 @@ class ContactWithoutFormTests(unittest.TestCase):
 
 class ReportTests(unittest.TestCase):
     def test_a_translated_report_has_no_internal_words(self):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-rep-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-rep-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         (tmp / "raw.json").write_text(json.dumps({"url": HOST, "date": "2026-12-22", "collectors": [], "inventory": {}, "pages": [], "findings": [
             {"id": "legal.form.privacy_notice", "pillar": "trust", "severity": "P2", "status": "verified", "title_de": "Hinweis fehlt", "detail_de": "x"}],

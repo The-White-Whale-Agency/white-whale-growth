@@ -26,13 +26,13 @@ Rejected by `legal_lint.py` (and the off-site lint) when found in drafts:
 | Guard | Where | Exit |
 |---|---|---|
 | `STOP` file | every script that writes, spends or ships | 4 |
-| proposal cap (5 open), page cooldown (14 days), one GBP identity edit per 48 h, page ramp (Gate G), spend cap | `twwa_actions.py propose` | 4 |
-| scope | `twwa_state.py scope check`, `propose` | 4 (or a proposal with `--as-proposal`) |
-| approvals bound to content | `twwa_actions.py verify` | 4 |
+| proposal cap (5 open), page cooldown (14 days), one GBP identity edit per 48 h, page ramp (Gate G), spend cap | `ww_actions.py propose` | 4 |
+| scope | `ww_state.py scope check`, `propose` | 4 (or a proposal with `--as-proposal`) |
+| approvals bound to content | `ww_actions.py verify` | 4 |
 | paid calls | `spend.guard`, `--execute`, ledger | 4 |
 | live verification after every production change | `regression_guard.py verify` | 1 |
 | no private or loopback fetches | `http.fetch` | refused |
-| tier-guard compatibility of the state folder | `twwa_state.py doctor` | 1 |
+| tier-guard compatibility of the state folder | `ww_state.py doctor` | 1 |
 
 R3 actions (GBP name, address, pin; legal text) are never executed by a script in any mode. Unattended runs never merge and never write to GBP.
 
@@ -42,4 +42,4 @@ Every finding carries a URL, file and line, or a data point. Without one it is a
 
 ## No client data in the plugin
 
-Examples use Musterbetrieb, Musterstadt, Nachbarstadt and `musterbetrieb.example`. Prospect checks are written to `./twwa-checks/<domain>/`, outside client repos. The learning log stays on the operator's machine.
+Examples use Musterbetrieb, Musterstadt, Nachbarstadt and `musterbetrieb.example`. Prospect checks are written to `./ww-checks/<domain>/`, outside client repos. The learning log stays on the operator's machine.

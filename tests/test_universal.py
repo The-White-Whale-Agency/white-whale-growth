@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu
+import ww_testutil as tu
 
 SAAS = """<!doctype html><html lang="en"><head><title>Acme invoicing for freelancers</title>
 <meta name="description" content="Acme sends invoices, tracks payments and reminds late payers, built for freelancers.">
@@ -22,7 +22,7 @@ GERMAN = """<!doctype html><html lang="de"><head><title>Muster</title></head><bo
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="twwa-uni-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="ww-uni-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
     def audit(self, home, *extra, host="https://acme.example", pages=None):
@@ -74,14 +74,14 @@ class NoTariffTests(Base):
 
     def test_a_repo_without_a_scope_file_may_add_pages(self):
         (self.tmp / "repo").mkdir()
-        code, out = tu.run_json("twwa_state.py", "scope", "check", "--repo", str(self.tmp / "repo"), "--type", "new_page", cwd=str(self.tmp))
+        code, out = tu.run_json("ww_state.py", "scope", "check", "--repo", str(self.tmp / "repo"), "--type", "new_page", cwd=str(self.tmp))
         self.assertEqual((code, out["in_scope"], out["tier"]), (0, True, "open"))
 
     def test_a_scope_file_with_an_unreadable_tariff_stays_careful(self):
         repo = self.tmp / "repo"
         repo.mkdir()
         (repo / "scope.md").write_text("# Umfang\nirgendwas\n", encoding="utf-8")
-        code, out = tu.run_json("twwa_state.py", "scope", "check", "--repo", str(repo), "--type", "new_page", cwd=str(self.tmp))
+        code, out = tu.run_json("ww_state.py", "scope", "check", "--repo", str(repo), "--type", "new_page", cwd=str(self.tmp))
         self.assertEqual((code, out["in_scope"]), (4, False))
 
 
@@ -89,21 +89,21 @@ class ChatApprovalTests(unittest.TestCase):
     def test_a_yes_given_in_the_conversation_can_be_recorded(self):
         c = tu.TempClient()
         self.addCleanup(c.cleanup)
-        code, out = tu.run_json("twwa_actions.py", "propose", "--type", "tech_fix", "--title-de", "Fix titles", "--hypothesis", "x then y",
+        code, out = tu.run_json("ww_actions.py", "propose", "--type", "tech_fix", "--title-de", "Fix titles", "--hypothesis", "x then y",
                                 "--pages", "/", "--state", str(c.state))
         self.assertEqual(code, 0, out)
         action = out["action_id"] if "action_id" in out else out["action"]["action_id"]
         drafts = c.state / "drafts" / action
         drafts.mkdir(parents=True, exist_ok=True)
         (drafts / "change.txt").write_text("new title\n", encoding="utf-8")
-        code, _, err = tu.run("twwa_actions.py", "approve", action, "--role", "twwa", "--by", "Sam", "--channel", "chat",
+        code, _, err = tu.run("ww_actions.py", "approve", action, "--role", "operator", "--by", "Sam", "--channel", "chat",
                               "--evidence", "said yes in this session", "--state", str(c.state))
         self.assertEqual(code, 0, err)
 
 
 class AuditHistoryTests(Base):
     def test_scores_survive_the_gitignored_audit_folder(self):
-        state = self.tmp / "repo" / ".twwa-growth"
+        state = self.tmp / "repo" / ".white-whale-growth"
         for date in ("2026-10-01", "2026-11-17"):
             folder = state / "out" / "audit" / date
             folder.mkdir(parents=True)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """German check report from findings. `client` assembles the latest snapshots of a client into
 reports/check-<date>.md. `prospect` crawls any public URL read-only (no repo, no credentials, no form posts) and writes
-a one-page "Sichtbarkeits-Check" plus a call opener to ./twwa-checks/<domain>/, never into a client repo."""
+a one-page "Sichtbarkeits-Check" plus a call opener to ./ww-checks/<domain>/, never into a client repo."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
 AREA_DE = {"tracking": "Anfragen-Erfassung", "gbp": "Google-Profil", "tech": "Technik", "onpage": "Seiteninhalt", "cro": "Anfrage-Wege",
@@ -68,7 +68,7 @@ def _audit(url: str, out: Path) -> List[Dict[str, Any]]:
 
 def cmd_prospect(args: Any) -> int:
     dom = urlparse(args.url).netloc.replace("www.", "") or args.url
-    out = Path(args.out or "./twwa-checks") / dom
+    out = Path(args.out or "./ww-checks") / dom
     out.mkdir(parents=True, exist_ok=True)
     if st.find_state(str(out)):
         cli.die(cli.EXIT_BLOCKED, "Refused: prospect output must not be inside a client repo with a state folder.")

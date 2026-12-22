@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import opportunities
 import serp_teardown
-from twwa_lib import state as st
+from ww_lib import state as st
 
 CLUSTER = {"id": "waermedaemmung", "seed": "dämmung", "phrases": ["fassadendämmung kosten potsdam"],
            "questions": ["was kostet eine fassadendämmung"], "queries": ["Fassadendämmung Kosten Potsdam"],
@@ -19,9 +19,9 @@ CLUSTER = {"id": "waermedaemmung", "seed": "dämmung", "phrases": ["fassadendäm
 
 class ClusterQueryTests(unittest.TestCase):
     def state(self, cluster):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-kw-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-kw-"))
         self.addCleanup(shutil.rmtree, tmp, True)
-        state = tmp / ".twwa-growth"
+        state = tmp / ".white-whale-growth"
         st.save_json(state / "config.json", {})
         st.save_json(state / "business.json", {"name": "Muster Putz", "address": {"city": "Potsdam"}})
         st.save_json(state / "keywords.json", {"schema_version": 1, "clusters": [cluster]})

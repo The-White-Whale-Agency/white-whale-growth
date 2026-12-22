@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Technical, on-page, CRO, legal-surface and tracking-surface audit for twwa-growth.
+"""Technical, on-page, CRO, legal-surface and tracking-surface audit for White Whale Growth.
 
 dist <dir>     audit the built Astro output against astro.config, vercel.json and business.json
 live <url>     polite crawl (default 25 pages, robots.txt respected, GET only, forms are never submitted)
@@ -25,10 +25,10 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st, textde  # noqa: E402
 import legal_lint  # noqa: E402
 import schema_gen  # noqa: E402
-import twwa_state  # noqa: E402
+import ww_state  # noqa: E402
 
 SEARCH_BOTS = ["googlebot", "bingbot"]
 ANSWER_BOTS = ["oai-searchbot", "chatgpt-user", "perplexitybot", "claude-searchbot", "claude-user", "perplexity-user", "applebot"]
@@ -255,7 +255,7 @@ def load_dist(ctx: Ctx, root: Path) -> None:
             repo = cand
     ctx.repo = repo
     if repo:
-        ctx.det = twwa_state.detect_repo(repo)
+        ctx.det = ww_state.detect_repo(repo)
         ctx.slash = (ctx.det.get("astro") or {}).get("trailingSlash")
         load_vercel(ctx)
     ctx.site_url = getattr(ctx.args, "site", None) or (ctx.det.get("astro") or {}).get("site") or (ctx.business or {}).get("url") or (ctx.cfg.get("site") or {}).get("url")
@@ -323,7 +323,7 @@ def load_live(ctx: Ctx, start: str) -> None:
     ctx.site_url = base
     if ctx.state:
         ctx.repo = st.repo_root(ctx.state)
-        ctx.det = twwa_state.detect_repo(ctx.repo)
+        ctx.det = ww_state.detect_repo(ctx.repo)
         ctx.slash = (ctx.det.get("astro") or {}).get("trailingSlash")
         load_vercel(ctx)
     _, rinfo = http.robots_for(base + "/", allow_private=allow_private)
@@ -405,7 +405,7 @@ def load_live(ctx: Ctx, start: str) -> None:
             queue.append(base + sp)
     crawl()
     # 404 probe
-    probe = base + "/twwa-404-probe-%06d" % random.randint(0, 999999)
+    probe = base + "/ww-404-probe-%06d" % random.randint(0, 999999)
     try:
         pr = http.fetch(probe, allow_private=allow_private)
         ctx.extra["probe_404"] = {"url": probe, "status": pr.status}
@@ -1176,7 +1176,7 @@ def cmd_redirects(args: Any) -> int:
     repo = Path(args.repo).resolve()
     ctx = Ctx(args, "dist")
     ctx.repo = repo
-    ctx.det = twwa_state.detect_repo(repo)
+    ctx.det = ww_state.detect_repo(repo)
     ctx.slash = (ctx.det.get("astro") or {}).get("trailingSlash")
     load_vercel(ctx)
     dist = Path(args.dist) if args.dist else repo / ((ctx.cfg.get("site") or {}).get("dist_dir") or "dist")

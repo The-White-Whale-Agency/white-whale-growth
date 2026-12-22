@@ -1,4 +1,4 @@
-# twwa-growth
+# White Whale Growth
 
 **A plugin for AI coding assistants that gets a website found and turns visitors into customers.** It works in Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Google Antigravity and Grok Build. For any business: local, online shop, software, content site. Existing sites and new ones.
 
@@ -11,15 +11,15 @@ Your assistant has to be able to run commands on your computer: a chat in the br
 ### Claude Code
 
 ```
-/plugin marketplace add The-White-Whale-Agency/twwa-growth
-/plugin install twwa-growth@twwa
+/plugin marketplace add The-White-Whale-Agency/white-whale-growth
+/plugin install white-whale-growth@white-whale
 ```
 
 ### Codex and the ChatGPT desktop app
 
 ```
-codex plugin marketplace add The-White-Whale-Agency/twwa-growth
-codex plugin add twwa-growth@twwa
+codex plugin marketplace add The-White-Whale-Agency/white-whale-growth
+codex plugin add white-whale-growth@white-whale
 ```
 
 Then start a new session (restart the ChatGPT app). No `codex` command on a Mac with the ChatGPT app? Use `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex` instead. Codex blocks network access for commands by default: allow it when asked, or nothing can be measured.
@@ -27,22 +27,22 @@ Then start a new session (restart the ChatGPT app). No `codex` command on a Mac 
 ### GitHub Copilot CLI and VS Code
 
 ```
-copilot plugin marketplace add The-White-Whale-Agency/twwa-growth
-copilot plugin install twwa-growth@twwa
+copilot plugin marketplace add The-White-Whale-Agency/white-whale-growth
+copilot plugin install white-whale-growth@white-whale
 ```
 
-In VS Code: Command Palette, **Chat: Install Plugin from Source**, then `https://github.com/The-White-Whale-Agency/twwa-growth`.
+In VS Code: Command Palette, **Chat: Install Plugin from Source**, then `https://github.com/The-White-Whale-Agency/white-whale-growth`.
 
 ### Google Antigravity
 
 ```
-agy plugin install https://github.com/The-White-Whale-Agency/twwa-growth
+agy plugin install https://github.com/The-White-Whale-Agency/white-whale-growth
 ```
 
 ### Grok Build (formerly Cursor)
 
 ```
-git clone https://github.com/The-White-Whale-Agency/twwa-growth ~/.cursor/plugins/local/twwa-growth
+git clone https://github.com/The-White-Whale-Agency/white-whale-growth ~/.cursor/plugins/local/white-whale-growth
 ```
 
 Restart, or run **Developer: Reload Window**, and check under **Customize**.
@@ -59,10 +59,10 @@ A tool that reads [Agent Plugins](https://agent-plugins.org/compatible-clients) 
 
 ## Use it
 
-Open your website's folder (or any folder, if you only have the address). In Claude Code type `/twwa-growth`; in any other assistant say:
+Open your website's folder (or any folder, if you only have the address). In Claude Code type `/ww-growth`; in any other assistant say:
 
 ```
-Use twwa-growth on this website.
+Use White Whale Growth on this website.
 ```
 
 That is all you need to remember. The first time it audits everything. After that it tells you where you stand and what to do next.
@@ -75,14 +75,14 @@ In Claude Code each is also a command; in other assistants name it. You do not h
 
 | Skill | In one sentence |
 |---|---|
-| `/twwa-growth` | Start here: picks the right step for you |
-| `/twwa-audit` | Checks everything and says what to do first |
-| `/twwa-fix` | Makes a change safely: separate branch, tests, your yes, live check, undo |
-| `/twwa-content` | Plans and writes pages and articles from your own facts |
-| `/twwa-backlinks` | Finds sites that should mention you and writes to them, only with your permission |
-| `/twwa-local` | Google Maps: business profile and reviews |
-| `/twwa-ai` | Whether ChatGPT, Gemini and Google's AI answers name you |
-| `/twwa-progress` | Did it work: numbers, enquiries, reports |
+| `/ww-growth` | Start here: picks the right step for you |
+| `/ww-audit` | Checks everything and says what to do first |
+| `/ww-fix` | Makes a change safely: separate branch, tests, your yes, live check, undo |
+| `/ww-content` | Plans and writes pages and articles from your own facts |
+| `/ww-backlinks` | Finds sites that should mention you and writes to them, only with your permission |
+| `/ww-local` | Google Maps: business profile and reviews |
+| `/ww-ai` | Whether ChatGPT, Gemini and Google's AI answers name you |
+| `/ww-progress` | Did it work: numbers, enquiries, reports |
 
 ```mermaid
 flowchart LR
@@ -129,7 +129,7 @@ Without any of these everything runs; what could not be measured is reported as 
 |---|---|---|
 | Google Search Console and GA4 | your real searches, visitors, enquiries | no login of ours: a connector in your assistant's session (asked before use) or an export from Search Console: [`references/google-access.md`](references/google-access.md) |
 | Bing Webmaster Tools | Bing searches, index, links | API key |
-| Google Business Profile | profile data, reviews, prepared edits you paste | [`skills/twwa-local/references/gbp-api-setup.md`](skills/twwa-local/references/gbp-api-setup.md) |
+| Google Business Profile | profile data, reviews, prepared edits you paste | [`skills/ww-local/references/gbp-api-setup.md`](skills/ww-local/references/gbp-api-setup.md) |
 | PageSpeed Insights | speed values | optional API key |
 | Paid data providers | localised results, volumes, backlinks | `data/providers.json`; off until you set a spend cap |
 
@@ -144,15 +144,15 @@ references/  shared rules
 tests/       unit tests and a fixture site, no network
 ```
 
-Your project gets a folder `.twwa-growth/` with business facts, the action log, approvals and score history. `out/` inside it (reports, e-mail drafts, addresses) is kept out of git.
+Your project gets a folder `.white-whale-growth/` with business facts, the action log, approvals and score history. `out/` inside it (reports, e-mail drafts, addresses) is kept out of git.
 
 ## Status
 
-Version 0.4.1. Scripts are covered by 207 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
+Version 0.5.0 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 211 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
-The link-building tactics in `/twwa-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
+The link-building tactics in `/ww-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
 
 ## Third-party services
 

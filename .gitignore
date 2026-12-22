@@ -1,7 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
-twwa-checks/
+ww-checks/
 # Google logins and OAuth client files must never be committed
 client_secret*.json
 google-credentials*.json

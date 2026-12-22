@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, state as st, textde  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "schema-types.json"
 DAYS = {"Mo": "Monday", "Tu": "Tuesday", "We": "Wednesday", "Th": "Thursday", "Fr": "Friday", "Sa": "Saturday", "Su": "Sunday"}
@@ -219,7 +219,7 @@ def cmd_localbusiness(args: Any) -> int:
     state = st.require_state(args)
     b = st.load_business(state) or {}
     if not b.get("name"):
-        cli.die(cli.EXIT_USAGE, "business.json has no name; fill it first (twwa-audit).")
+        cli.die(cli.EXIT_USAGE, "business.json has no name; fill it first (ww-audit).")
     g = localbusiness_graph(b, args.description)
     _write(args, g)
     return cli.EXIT_OK

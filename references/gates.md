@@ -17,7 +17,7 @@
 
 ## Swap test (rule based)
 
-The page town and its Ortsteile are replaced with the nearest sibling town. A sentence counts as town-bound, and therefore false after the swap, when it contains an entity bound to the page town: a district, street, local authority or programme from `business.json.service_area` or from projects and facts in that town, a project or fact marker of that town, or a town-specific number with its unit (drive minutes, distance, project scope or duration). A sentence that only names the town is not town-bound. Boilerplate is text inside elements marked `data-twwa-shared`. The quality reviewer may add a judgement; it cannot turn a script failure into a pass.
+The page town and its Ortsteile are replaced with the nearest sibling town. A sentence counts as town-bound, and therefore false after the swap, when it contains an entity bound to the page town: a district, street, local authority or programme from `business.json.service_area` or from projects and facts in that town, a project or fact marker of that town, or a town-specific number with its unit (drive minutes, distance, project scope or duration). A sentence that only names the town is not town-bound. Boilerplate is text inside elements marked `data-ww-shared`. The quality reviewer may add a judgement; it cannot turn a script failure into a pass.
 
 ## Provenance (spec 10b)
 

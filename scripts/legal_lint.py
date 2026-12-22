@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st, textde  # noqa: E402
 
 DISCLAIMER = "Hinweis, keine Rechtsberatung."
 
@@ -378,7 +378,7 @@ def cmd_impressum(args: Any) -> int:
 
 def build_parser() -> Any:
     p = cli.base_parser(__doc__.split("\n\n")[0] + "\nAlways: " + DISCLAIMER,
-                        "example:\n  python3 scripts/legal_lint.py text .twwa-growth/drafts/2026-11-a01/*.md --kind page\n"
+                        "example:\n  python3 scripts/legal_lint.py text .white-whale-growth/drafts/2026-11-a01/*.md --kind page\n"
                         "  python3 scripts/legal_lint.py impressum dist/impressum.html --vertical handwerk --json")
     subs = cli.add_subcommands(p)
     sp = cli.add_sub(subs, "text", "lint German text files (Markdown, text or HTML); exit 1 on a blocking rule")

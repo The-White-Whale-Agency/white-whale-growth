@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evidence registry for twwa-growth: monthly project-report intake, projects and facts, which pages each
+"""Evidence registry for White Whale Growth: monthly project-report intake, projects and facts, which pages each
 record can support, coverage per service and town, claim provenance of drafts (spec 10b), and re-checks
 of sourced facts (fetch, hash, flag change and staleness)."""
 from __future__ import annotations
@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st, textde  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st, textde  # noqa: E402
 
 MONTHS = {"januar": 1, "jänner": 1, "februar": 2, "märz": 3, "maerz": 3, "april": 4, "mai": 5, "juni": 6, "juli": 7,
           "august": 8, "september": 9, "oktober": 10, "november": 11, "dezember": 12}
@@ -820,8 +820,8 @@ def cmd_recheck(args: Any) -> int:
 
 
 def build_parser() -> Any:
-    p = cli.base_parser(__doc__, "example:\n  python3 scripts/evidence.py intake .twwa-growth/evidence/inbox/2026-10-bericht.txt\n"
-                                 "  python3 scripts/evidence.py provenance .twwa-growth/drafts/2026-11-a01/seite.md --json")
+    p = cli.base_parser(__doc__, "example:\n  python3 scripts/evidence.py intake .white-whale-growth/evidence/inbox/2026-10-bericht.txt\n"
+                                 "  python3 scripts/evidence.py provenance .white-whale-growth/drafts/2026-11-a01/seite.md --json")
     subs = cli.add_subcommands(p)
     sp = cli.add_sub(subs, "intake", "normalise a monthly project report (text plus photo names) into evidence/projects/*.json and list missing fields")
     sp.add_argument("file")

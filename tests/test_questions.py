@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
-from twwa_lib import state as st
+from ww_lib import state as st
 
 PAGE = ("<html lang=de><head><title>Dämmung</title></head><body><main><h1>Fassadendämmung</h1>"
         "<h2>Was kostet eine Fassadendämmung?</h2><p>Ab 120 Euro je Quadratmeter.</p>"
@@ -18,9 +18,9 @@ PAGE = ("<html lang=de><head><title>Dämmung</title></head><body><main><h1>Fassa
 
 class CoverageTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="twwa-q-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="ww-q-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.state = self.tmp / ".twwa-growth"
+        self.state = self.tmp / ".white-whale-growth"
         st.save_json(self.state / "config.json", {})
         st.save_json(self.state / "business.json", {"name": "Muster", "url": "https://x.example"})
         st.save_json(self.state / "keywords.json", {"clusters": [

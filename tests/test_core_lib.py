@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu  # noqa: F401  (sets sys.path)
-from twwa_lib import cli, htmlx, http, spend, state as st, stats, textde
+import ww_testutil as tu  # noqa: F401  (sets sys.path)
+from ww_lib import cli, htmlx, http, spend, state as st, stats, textde
 
 
 class TestCli(unittest.TestCase):
@@ -92,19 +92,19 @@ class TestState(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             (root / ".git").mkdir()
-            (root / ".twwa-growth").mkdir()
+            (root / ".white-whale-growth").mkdir()
             (root / "src/deep").mkdir(parents=True)
-            self.assertEqual(st.find_state(root / "src/deep"), (root / ".twwa-growth").resolve())
-            st.save_json(root / ".twwa-growth/config.json", {"caps": {"proposals_per_cycle": 3}})
-            cfg = st.load_config(root / ".twwa-growth")
+            self.assertEqual(st.find_state(root / "src/deep"), (root / ".white-whale-growth").resolve())
+            st.save_json(root / ".white-whale-growth/config.json", {"caps": {"proposals_per_cycle": 3}})
+            cfg = st.load_config(root / ".white-whale-growth")
             self.assertEqual(cfg["caps"]["proposals_per_cycle"], 3)
             self.assertEqual(cfg["caps"]["crawl_pages"], 25)
             self.assertEqual(cfg["autopilot"]["level"], "off")
-            st.append_jsonl(root / ".twwa-growth/x.jsonl", {"a": 1})
-            self.assertEqual(st.read_jsonl(root / ".twwa-growth/x.jsonl"), [{"a": 1}])
+            st.append_jsonl(root / ".white-whale-growth/x.jsonl", {"a": 1})
+            self.assertEqual(st.read_jsonl(root / ".white-whale-growth/x.jsonl"), [{"a": 1}])
 
     def test_snapshots(self):
-        state = tu.FIX / ".twwa-growth"
+        state = tu.FIX / ".white-whale-growth"
         p = st.latest_snapshot(state, "gsc")
         self.assertEqual(p.parent.name, "2026-11-14")
         self.assertIsNone(st.latest_snapshot(state, "gsc", before="2026-11-01"))

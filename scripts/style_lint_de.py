@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, textde  # noqa: E402
+from ww_lib import cli, htmlx, textde  # noqa: E402
 
 # (rule id, class, pattern, hint). class "stock" and "superlative" fail the gate; "filler" and "vague" count toward density.
 RULES: List[Tuple[str, str, str, str]] = [
@@ -98,7 +98,7 @@ def read_text(path: str) -> str:
 
 
 def build_parser() -> Any:
-    p = cli.base_parser(__doc__, "example:\n  python3 scripts/style_lint_de.py .twwa-growth/drafts/2026-11-a01/seite.md --gate")
+    p = cli.base_parser(__doc__, "example:\n  python3 scripts/style_lint_de.py .white-whale-growth/drafts/2026-11-a01/seite.md --gate")
     p.add_argument("files", nargs="+", help="Markdown, text or HTML files")
     p.add_argument("--gate", action="store_true", help="fail (exit 1) on stock phrases, empty superlatives or high filler density")
     return p

@@ -1,4 +1,4 @@
-// twwa-growth sitemap settings for @astrojs/sitemap.
+// White Whale Growth sitemap settings for @astrojs/sitemap.
 // Usage in astro.config.mjs:
 //   import sitemap from '@astrojs/sitemap';
 //   import { sitemapOptions } from './sitemap.config.mjs';

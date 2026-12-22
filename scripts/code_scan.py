@@ -16,10 +16,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli  # noqa: E402
+from ww_lib import cli  # noqa: E402
 
 SKIP_DIRS = {".git", "node_modules", "dist", "build", "out", "vendor", ".next", ".nuxt", ".svelte-kit", ".astro",
-             ".vercel", ".output", ".cache", "coverage", "__pycache__", ".twwa-growth", "target", ".venv", "venv"}
+             ".vercel", ".output", ".cache", "coverage", "__pycache__", ".white-whale-growth", ".twwa-growth", "target", ".venv", "venv"}
 TEMPLATE_EXT = {".html", ".htm", ".astro", ".jsx", ".tsx", ".vue", ".svelte", ".php", ".liquid", ".njk", ".hbs", ".erb", ".twig"}
 CODE_EXT = TEMPLATE_EXT | {".js", ".mjs", ".cjs", ".ts", ".css", ".scss", ".json", ".yml", ".yaml", ".toml", ".py", ".rb", ".md", ".mdx", ".env", ".example"}
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".svg", ".bmp", ".tif", ".tiff"}

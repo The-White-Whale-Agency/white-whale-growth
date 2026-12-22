@@ -9,16 +9,16 @@ The plugin ships no Google login, no OAuth client and no Cloud project. It knows
 2. **An export from the interface**, when no connector is there or the user prefers it. The user downloads, you import.
 3. **Nothing.** Then say plainly what is not known ("Search Console: nicht geprüft") and go on with what can be checked from the site itself. Never estimate a missing number.
 
-Only if the user already has Google credentials in the environment (`GOOGLE_ACCESS_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `gcloud`), the scripts read the APIs directly (`twwa_lib/google_auth.py`). Never set this up for the user and never suggest creating a Cloud project for it.
+Only if the user already has Google credentials in the environment (`GOOGLE_ACCESS_TOKEN`, `GOOGLE_APPLICATION_CREDENTIALS`, `gcloud`), the scripts read the APIs directly (`ww_lib/google_auth.py`). Never set this up for the user and never suggest creating a Cloud project for it.
 
 There is no official Google MCP server for Search Console as of 2026-12-21. Google's Analytics MCP needs a Google Cloud project with the Analytics Admin and Data APIs and application-default credentials: it is the user's decision whether to set that up.
 
 ## Search Console
 
-**From a connector:** query the last 90 days ending 3 days before today, dimensions `page` and `query`, search type `web`. Save the rows (the API shape `{"rows":[{"keys":[page, query], "clicks", "impressions", "ctr", "position"}]}` or flat rows) to `.twwa-growth/in/gsc-rows.json`, then:
+**From a connector:** query the last 90 days ending 3 days before today, dimensions `page` and `query`, search type `web`. Save the rows (the API shape `{"rows":[{"keys":[page, query], "clicks", "impressions", "ctr", "position"}]}` or flat rows) to `.white-whale-growth/in/gsc-rows.json`, then:
 
 ```
-gsc.py snapshot --from-json .twwa-growth/in/gsc-rows.json --start <start> --end <end>
+gsc.py snapshot --from-json .white-whale-growth/in/gsc-rows.json --start <start> --end <end>
 ```
 
 If the connector can, also save the generative AI report (`scope=generativeAi`, dimension `page`; clicks, impressions, CTR only, data from 2026-05-18) and pass it as `--ai-from-json`. If it offers `brandedClassification`, prefer Google's branded flag to the name guess.
@@ -42,13 +42,13 @@ Index status of single pages: URL Inspection in the interface (or the connector)
  "events":        "<dims eventName; metrics eventCount, keyEvents>"}
 ```
 
-Each report is a list of flat rows or the API response as returned. Then `ga4.py snapshot --from-json .twwa-growth/in/ga4.json`. Set `thresholded` or `other_row` to true when the connector reports them. Free questions ("which landing pages bring calls on mobile") go straight to the connector; no snapshot needed.
+Each report is a list of flat rows or the API response as returned. Then `ga4.py snapshot --from-json .white-whale-growth/in/ga4.json`. Set `thresholded` or `other_row` to true when the connector reports them. Free questions ("which landing pages bring calls on mobile") go straight to the connector; no snapshot needed.
 
 **Without a connector:** skip GA4 for the snapshot and use the enquiry count (`leads.py`), which matters more anyway.
 
 ## Business Profile
 
-Manual by default: `skills/twwa-local/references/gbp-api-setup.md`.
+Manual by default: `skills/ww-local/references/gbp-api-setup.md`.
 
 ## Reading the numbers
 
@@ -65,5 +65,5 @@ Manual by default: `skills/twwa-local/references/gbp-api-setup.md`.
 
 - Access rests on the client's permission: the client adds the user's Google account to their Search Console and GA4, and can remove it at any time.
 - Reading a client's data for the client is processing on the client's behalf (Art. 28 DSGVO). A third-party connector is a further processor: it needs the client's agreement too.
-- Snapshots hold aggregates (pages, queries, counts), no user-level data, and live in the client's private repository. Exports in `.twwa-growth/in/` are deleted after import or kept out of git.
+- Snapshots hold aggregates (pages, queries, counts), no user-level data, and live in the client's private repository. Exports in `.white-whale-growth/in/` are deleted after import or kept out of git.
 - This is a description, not legal advice.

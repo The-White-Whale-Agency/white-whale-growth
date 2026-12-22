@@ -1,10 +1,10 @@
-# twwa-growth weekly monitors for one client repo. Never deploys, never merges, never writes to GBP.
+# White Whale Growth weekly monitors for one client repo. Never deploys, never merges, never writes to GBP.
 # Secrets (optional; missing ones make that monitor "nicht geprüft"): GOOGLE_APPLICATION_CREDENTIALS_JSON (a service account added to the
 # client's Search Console property and GA4 property; used by gsc.py and ga4.py),
 # Before use: replace __PLUGIN_COMMIT_SHA__ with the reviewed plugin commit, and create ONE SERVICE ACCOUNT PER CLIENT,
 # added only to that client's properties. A shared key stored in client repositories would open every client.
 # BING_WEBMASTER_API_KEY, DATAFORSEO_LOGIN, DATAFORSEO_PASSWORD, OPENAI_API_KEY, PERPLEXITY_API_KEY, GEMINI_API_KEY.
-name: twwa-weekly-check
+name: ww-weekly-check
 on:
   schedule: [{cron: "0 5 * * 1"}]
   workflow_dispatch: {}
@@ -17,9 +17,9 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/checkout@v4
         with:
-          repository: The-White-Whale-Agency/twwa-growth
+          repository: The-White-Whale-Agency/white-whale-growth
           ref: __PLUGIN_COMMIT_SHA__
-          path: .twwa-plugin
+          path: .ww-plugin
           persist-credentials: false
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
@@ -35,7 +35,7 @@ jobs:
         env:
           BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
         run: |
-          P=.twwa-plugin/scripts
+          P=.ww-plugin/scripts
           python3 $P/gsc.py snapshot || true
           python3 $P/ga4.py snapshot || true
           python3 $P/bing_wmt.py snapshot || true
@@ -43,8 +43,8 @@ jobs:
           python3 $P/measure.py alerts --json > alerts.json || true
           python3 $P/opportunities.py detect || true
       - uses: actions/upload-artifact@v4
-        with: {name: twwa-snapshots, path: ".twwa-growth/snapshots/"}
+        with: {name: ww-snapshots, path: ".white-whale-growth/snapshots/"}
       - name: issue on P1
         if: env.P1 == '1'
-        run: gh issue create --title "twwa-growth: P1 alert" --body-file alerts.json
+        run: gh issue create --title "white-whale-growth: P1 alert" --body-file alerts.json
         env: {GH_TOKEN: "${{ github.token }}"}

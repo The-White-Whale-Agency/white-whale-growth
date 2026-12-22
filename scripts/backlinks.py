@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st  # noqa: E402
 import offsite  # noqa: E402
 
 KINDS = (("list", re.compile(r"\b(best|top[ -]?\d+|\d+ best|alternatives|die besten|beste[nr]?|vergleich|лучш\w*|топ)\b", re.I)),

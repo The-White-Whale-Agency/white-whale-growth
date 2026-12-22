@@ -8,12 +8,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu
+import ww_testutil as tu
 
 
 class Repo(unittest.TestCase):
     def setUp(self):
-        self.repo = Path(tempfile.mkdtemp(prefix="twwa-code-"))
+        self.repo = Path(tempfile.mkdtemp(prefix="ww-code-"))
         self.addCleanup(shutil.rmtree, self.repo, ignore_errors=True)
 
     def write(self, name, content):

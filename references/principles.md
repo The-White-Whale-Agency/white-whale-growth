@@ -1,4 +1,4 @@
-# Optimisation principles of twwa-growth
+# Optimisation principles of White Whale Growth
 
 What audits and task choices rest on. It is a knowledge base, not a list of orders: the model applies a
 principle where it fits the site and its field, and names its number when it justifies a task.

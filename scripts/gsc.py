@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, google_auth, state as st  # noqa: E402
+from ww_lib import cli, connect, google_auth, state as st  # noqa: E402
 
 API = "https://www.googleapis.com/webmasters/v3"
 INSPECT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect"
@@ -252,7 +252,7 @@ def cmd_snapshot(args: Any) -> int:
 
 
 def main() -> int:
-    p = cli.base_parser(__doc__, "examples:\n  gsc.py snapshot --from-json .twwa-growth/in/gsc-rows.json --start 2026-09-20 --end 2026-12-18\n"
+    p = cli.base_parser(__doc__, "examples:\n  gsc.py snapshot --from-json .white-whale-growth/in/gsc-rows.json --start 2026-09-20 --end 2026-12-18\n"
                                  "  gsc.py snapshot --from-csv Queries.csv Pages.csv --ai-from-csv GenerativeAI-Pages.csv")
     subs = cli.add_subcommands(p)
     cli.add_sub(subs, "sites", "properties the credentials can read").set_defaults(fn=cmd_sites)

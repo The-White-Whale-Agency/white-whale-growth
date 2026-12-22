@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
 import code_scan  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -293,7 +293,7 @@ def merge(folder: Path) -> Dict[str, Any]:
 def history_dir(folder: Path) -> Optional[Path]:
     """Audit folders under <state>/out/ are not in git; their scores are also kept in <state>/history/."""
     for parent in folder.parents:
-        if parent.name == "out" and parent.parent.name == st.STATE_DIRNAME:
+        if parent.name == "out" and parent.parent.name in st.STATE_DIRNAMES:
             return parent.parent / "history"
     return None
 
@@ -508,8 +508,8 @@ def cmd_report(args: Any) -> int:
 
 
 def main() -> int:
-    p = cli.base_parser(__doc__, "example:\n  audit.py collect --url https://example.com --repo . --out .twwa-growth/out/audit/2026-12-07\n"
-                                 "  audit.py report --dir .twwa-growth/out/audit/2026-12-07 --lang en")
+    p = cli.base_parser(__doc__, "example:\n  audit.py collect --url https://example.com --repo . --out .white-whale-growth/out/audit/2026-12-07\n"
+                                 "  audit.py report --dir .white-whale-growth/out/audit/2026-12-07 --lang en")
     subs = cli.add_subcommands(p)
     sp = cli.add_sub(subs, "collect", "run every measurement that applies -> raw.json")
     sp.add_argument("--url", default=None)

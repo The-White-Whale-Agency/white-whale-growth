@@ -12,8 +12,8 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, http, providers as pv, state as st  # noqa: E402
-from twwa_lib.textde import norm_name  # noqa: E402
+from ww_lib import cli, connect, http, providers as pv, state as st  # noqa: E402
+from ww_lib.textde import norm_name  # noqa: E402
 
 MISS = 21
 
@@ -88,7 +88,7 @@ def cmd_run(args: Any) -> int:
         cli.emit({"dry_run": True, "provider": prov["id"], "calls": calls, "estimated_usd": round(usd, 4), "keywords": kws}, args,
                  "Dry run: %d maps requests via %s, about %.2f USD. Re-run with --execute." % (calls, prov["id"], usd))
         return cli.EXIT_OK
-    from twwa_lib import spend
+    from ww_lib import spend
     spend.guard(state, usd)
     out = {"center": {"lat": geo["lat"], "lng": geo["lng"]}, "spacing_km": args.spacing, "size": size, "keywords": []}
     for kw in kws:
@@ -151,7 +151,7 @@ def main() -> int:
     sp.add_argument("--execute", action="store_true")
     sp.set_defaults(fn=cmd_run)
     for name, fn in (("score", cmd_score), ("render", cmd_render)):
-        sp = cli.add_sub(subs, name, "ARP/ATRP/SoLV" if name == "score" else "SVG per keyword into .twwa-growth/out/")
+        sp = cli.add_sub(subs, name, "ARP/ATRP/SoLV" if name == "score" else "SVG per keyword into .white-whale-growth/out/")
         sp.add_argument("--file", default=None)
         sp.set_defaults(fn=fn)
     args = p.parse_args()

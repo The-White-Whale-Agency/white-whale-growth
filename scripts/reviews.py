@@ -14,8 +14,8 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
-from twwa_lib.stats import median  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
+from ww_lib.stats import median  # noqa: E402
 
 CARD = """# Bewertungskarte (Druckvorlage, Entwurf)
 

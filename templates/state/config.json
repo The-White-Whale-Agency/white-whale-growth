@@ -3,7 +3,7 @@
   "tier": "unknown",
   "scope_file": null,
   "tier_guard": null,
-  "state_dir": ".twwa-growth",
+  "state_dir": ".white-whale-growth",
   "site": {
     "url": null,
     "default_branch": "main",
@@ -23,7 +23,7 @@
   },
   "approval": {
     "owner_channel": "message",
-    "twwa_channel": "branch_review"
+    "operator_channel": "branch_review"
   },
   "call_tracking": {
     "mode": "none"
@@ -54,7 +54,7 @@
   },
   "outreach": {
     "send_mode": "draft_only",
-    "_send_modes": "draft_only | client_sends | twwa_sends",
+    "_send_modes": "draft_only | client_sends | agency_sends",
     "mandate": {
       "granted": false,
       "date": null,

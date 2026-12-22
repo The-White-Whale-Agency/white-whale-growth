@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Google Business Profile connector (spec 9b) for TWWA's own profile and every client profile where the
+"""Google Business Profile connector (spec 9b) for the agency's own profile and every client profile where the
 authenticated Google user is owner or manager.
 
 Reads: accounts, locations (Business Information), daily metrics and monthly search keywords (Performance),
 reviews, local posts and media (v4.9), notification settings. Writes, behind the approval gate: review
-replies, local posts, info edits. Every write needs --action <id>, runs `twwa_actions.py verify`, is dry-run
+replies, local posts, info edits. Every write needs --action <id>, runs `ww_actions.py verify`, is dry-run
 unless --execute, keeps 10 edits/min per profile and the 48 h identity pacing, and re-reads afterwards.
 Name, address and map pin are refused in every mode. Without API access: `template` writes a snapshot file the
 operator fills from the profile; `audit` and `lint` work on it the same way, and the dry run of a write prints
@@ -25,9 +25,9 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, google_auth, state as st  # noqa: E402
-from twwa_lib.stats import median  # noqa: E402
-from twwa_lib.textde import fold_umlauts, norm_name  # noqa: E402
+from ww_lib import cli, connect, google_auth, state as st  # noqa: E402
+from ww_lib.stats import median  # noqa: E402
+from ww_lib.textde import fold_umlauts, norm_name  # noqa: E402
 
 SCOPE = ["https://www.googleapis.com/auth/business.manage"]
 ACC = "https://mybusinessaccountmanagement.googleapis.com/v1"
@@ -55,7 +55,7 @@ def token() -> str:
     except google_auth.NoCredentials:
         cli.die(cli.EXIT_NOCREDS, "No Google Business Profile access in this environment (normal: the plugin has no Google login). "
                 "Read: `gbp.py template`, fill it from the profile, `gbp.py snapshot --from-file`. "
-                "Write: the dry run prints the text; the user pastes it in the profile, then `twwa_actions.py ship <id> --by-human`.")
+                "Write: the dry run prints the text; the user pastes it in the profile, then `ww_actions.py ship <id> --by-human`.")
     return ""
 
 
@@ -357,7 +357,7 @@ def lint(snap: Dict[str, Any], business: Dict[str, Any]) -> List[Dict[str, Any]]
     for w in ("c/o", "postfach", "virtual", "coworking", "business center", "businesscenter"):
         if w in json.dumps(p.get("address") or {}, ensure_ascii=False).lower():
             out.append(_f("gbp.address.virtual", "P1", "Adresse wirkt wie Postfach oder virtuelles Büro", "Fund: „%s“. Hohe Sperrgefahr." % w))
-    from twwa_lib.textde import norm_phone
+    from ww_lib.textde import norm_phone
     if p.get("phone") and business.get("phone") and norm_phone(p["phone"]) not in [norm_phone(business["phone"])] + [norm_phone(t) for t in business.get("tracking_numbers") or []]:
         out.append(_f("gbp.phone.mismatch", "P2", "Telefonnummer weicht ab", "Profil %s, business.json %s." % (p["phone"], business["phone"])))
     return out
@@ -419,7 +419,7 @@ def cmd_pacing(args: Any) -> int:
 
 
 def _verify(action: str, state: Path) -> None:
-    p = subprocess.run([sys.executable, str(SCRIPTS / "twwa_actions.py"), "verify", action, "--state", str(state)],
+    p = subprocess.run([sys.executable, str(SCRIPTS / "ww_actions.py"), "verify", action, "--state", str(state)],
                        capture_output=True, text=True)
     if p.returncode != 0:
         cli.die(cli.EXIT_BLOCKED, "Approval for %s does not verify; nothing is written.\n%s" % (action, (p.stderr or p.stdout).strip()))
@@ -495,7 +495,7 @@ def main() -> int:
     p = cli.base_parser(__doc__, "example:\n  gbp.py snapshot\n  gbp.py reply --action 2026-11-a07 --account accounts/1 --location locations/2 --review-id X --text-file drafts/2026-11-a07/reply.txt --execute")
     subs = cli.add_subcommands(p)
     cli.add_sub(subs, "accounts", "accessible accounts").set_defaults(fn=cmd_accounts)
-    cli.add_sub(subs, "locations", "all accessible locations (TWWA's and clients')").set_defaults(fn=cmd_locations)
+    cli.add_sub(subs, "locations", "all accessible locations (own and clients')").set_defaults(fn=cmd_locations)
     for name in ("get", "performance", "reviews", "posts", "media", "notifications"):
         sp = cli.add_sub(subs, name, "read %s for one location" % name)
         sp.add_argument("location", help="locations/<id>")

@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, http, state as st  # noqa: E402
+from ww_lib import cli, http, state as st  # noqa: E402
 
 CHANNELS = ("form", "call", "whatsapp", "email", "gbp_call", "gbp_message", "gbp_booking", "other")
 SOURCES = ("google_suche", "google_maps", "ki_assistent", "empfehlung", "portal", "social", "werbung", "sonstiges", "unbekannt")
@@ -128,6 +128,12 @@ def cmd_outcome(args: Any) -> int:
     return cli.EXIT_OK
 
 
+# both names: a form handler installed before 0.5.0 only knows the old one, and must not
+# treat a test as a real enquiry
+PROBE_FLAGS = {"_ww_probe": "1", "_twwa_probe": "1"}
+PROBE_HEADERS = {"X-WW-Probe": "1", "X-TWWA-Probe": "1"}
+
+
 def cmd_probe(args: Any) -> int:
     state = st.require_state(args)
     b = st.load_business(state) or {}
@@ -136,13 +142,13 @@ def cmd_probe(args: Any) -> int:
     if not allowed or target.netloc.replace("www.", "") != allowed:
         cli.die(cli.EXIT_BLOCKED, "Refused: probe only runs against the client's own domain (%s)." % allowed)
     st.require_not_stopped(state)
-    body = {"name": "twwa-probe", "email": "probe@%s" % allowed, "message": "Synthetischer Formulartest (twwa-growth)", "_twwa_probe": "1",
-            "website": ""}  # honeypot field stays empty; handler must short-circuit on _twwa_probe
+    body = {"name": "ww-probe", "email": "probe@%s" % allowed, "message": "Synthetischer Formulartest (white-whale-growth)", **PROBE_FLAGS,
+            "website": ""}  # honeypot field stays empty; handler must short-circuit on _ww_probe
     if not args.execute:
         cli.emit({"dry_run": True, "endpoint": args.endpoint}, args, "Dry run: POST %s with the probe flag. Re-run with --execute." % args.endpoint)
         return cli.EXIT_OK
     try:
-        r = http.post_json(args.endpoint, body, headers={"X-TWWA-Probe": "1"})
+        r = http.post_json(args.endpoint, body, headers=PROBE_HEADERS)
     except http.FetchError as ex:
         cli.die(cli.EXIT_REMOTE, str(ex))
     ok = r.status in (200, 202, 204)

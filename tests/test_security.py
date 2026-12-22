@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import gbp
-from twwa_lib import http
+from ww_lib import http
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRET_HEADERS = {"Authorization": "Bearer t", "x-goog-api-key": "k", "Cookie": "c"}

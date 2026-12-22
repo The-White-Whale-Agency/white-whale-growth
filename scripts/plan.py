@@ -2,7 +2,7 @@
 """Cycle planner. `candidates` gathers every possible action (audit findings, own-data opportunities, teardown backlog)
 with the numbers behind it and does not rank: the model picks, judging this site and niche (references/principles.md).
 `decide` checks the model's pick against the hard rules (known ids, free slots, P1 first, a reason with numbers), writes it
-to decisions.jsonl and prints the `twwa_actions.py propose` line for each; the next `candidates` shows what came of it.
+to decisions.jsonl and prints the `ww_actions.py propose` line for each; the next `candidates` shows what came of it.
 Teardown work needs a teardown younger than 35 days; at most `caps.proposals_per_cycle` minus open proposals."""
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import serp_teardown  # type: ignore  # noqa: E402
-from twwa_lib import cli, state as st  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
 
 GROUP = {"tracking_fix": 1, "gbp_identity_edit": 2, "gbp_content_edit": 2, "gbp_post": 2, "tech_fix": 3, "robots_policy": 3,
          "onpage_rewrite": 3, "cro_change": 3, "review_engine": 4, "review_reply": 4, "citation": 5, "new_page": 6,
@@ -47,14 +47,14 @@ def teardown_age(state: Path) -> int:
 
 
 def open_proposals(state: Path) -> int:
-    import twwa_actions  # type: ignore
-    acts = twwa_actions.fold(st.read_jsonl(state / "actions.jsonl"))
+    import ww_actions  # type: ignore
+    acts = ww_actions.fold(st.read_jsonl(state / "actions.jsonl"))
     return sum(1 for a in acts.values() if a.get("state") in ("proposed", "approved"))
 
 
 def _actions(state: Path) -> Dict[str, Dict[str, Any]]:
-    import twwa_actions  # type: ignore
-    return twwa_actions.load_actions(state)
+    import ww_actions  # type: ignore
+    return ww_actions.load_actions(state)
 
 
 def _same_action(action: Dict[str, Any], candidate_id: str, action_type: str, title: str) -> bool:
@@ -217,10 +217,10 @@ def validate_decision(doc: Any, cands: Dict[str, Any]) -> List[str]:
             errs.append("selected[%d].principles must be a list like [\"P7\"]" % n)
     if len(doc["selected"]) > cands["slots"]:
         errs.append("%d selected but only %d free slots" % (len(doc["selected"]), cands["slots"]))
-    import twwa_actions  # type: ignore
+    import ww_actions  # type: ignore
     edited: Dict[str, str] = {}
     for cid in picked:
-        if known[cid]["action_type"] not in twwa_actions.CONTENT_TYPES:
+        if known[cid]["action_type"] not in ww_actions.CONTENT_TYPES:
             continue
         for page in page_paths(known[cid]["pages"]):
             if page in edited:
@@ -247,7 +247,7 @@ def propose_line(c: Dict[str, Any], item: Dict[str, Any]) -> str:
     if c["scope_proposal"]:
         args += ["--as-proposal", "--adds-page"]
     # titles and queries come from outside text: every argument is quoted, so nothing expands
-    script = str(Path(__file__).resolve().parent / "twwa_actions.py")
+    script = str(Path(__file__).resolve().parent / "ww_actions.py")
     return "python3 " + " ".join(shlex.quote(a) for a in [script, "propose"] + args)
 
 

@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, htmlx, http, spend, state as st, textde  # noqa: E402
+from ww_lib import cli, connect, htmlx, http, spend, state as st, textde  # noqa: E402
 
 
 def _curve() -> Dict[str, Any]:

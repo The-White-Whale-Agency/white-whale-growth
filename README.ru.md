@@ -1,4 +1,4 @@
-# twwa-growth
+# White Whale Growth
 
 **Плагин для ИИ-ассистентов: делает так, чтобы сайт находили, а посетители становились клиентами.** Работает в Claude Code, Codex и настольном приложении ChatGPT, GitHub Copilot, Google Antigravity и Grok Build. Для любого бизнеса: местного, интернет-магазина, сервиса, блога. И для готового сайта, и для нового.
 
@@ -20,6 +20,8 @@ SEO, GEO, AEO, SXO — модные названия частей одной р�
 
 Основания и их надёжность: [references/principles.md](references/principles.md).
 
+**Версия 0.5.0.** Новое имя White Whale Growth (раньше twwa-growth), скиллы начинаются с `ww-`. Старую версию нужно удалить и установить заново; папка `.twwa-growth/` в проекте продолжает работать.
+
 **Версия 0.4.1.** Работает не только в Claude Code: Codex, GitHub Copilot, Antigravity, Grok Build (установка ниже). Хранит вопросы клиентов и показывает, на какие из них страницы не отвечают; база принципов на английском.
 
 **Версия 0.4.0.** База принципов по документам Google; свой вход в Google убран (коннекторы и выгрузки); проверки на спам по всему сайту и ловушку кнопки «назад»; правила robots для ИИ-агентов; замечает падение кликов, делит клики на брендовые и остальные; замеры учитывают апдейты Google и ошибки в его данных. Подробно: [CHANGELOG.md](CHANGELOG.md). Аудит прогнан на одном настоящем сайте (без его исходного кода); на многих проектах ещё не проверен.
@@ -31,15 +33,15 @@ SEO, GEO, AEO, SXO — модные названия частей одной р�
 ### Claude Code
 
 ```
-/plugin marketplace add The-White-Whale-Agency/twwa-growth
-/plugin install twwa-growth@twwa
+/plugin marketplace add The-White-Whale-Agency/white-whale-growth
+/plugin install white-whale-growth@white-whale
 ```
 
 ### Codex и приложение ChatGPT для компьютера
 
 ```
-codex plugin marketplace add The-White-Whale-Agency/twwa-growth
-codex plugin add twwa-growth@twwa
+codex plugin marketplace add The-White-Whale-Agency/white-whale-growth
+codex plugin add white-whale-growth@white-whale
 ```
 
 Затем начните новую сессию (приложение ChatGPT перезапустите). Если на Mac есть приложение ChatGPT, но нет команды `codex`, используйте `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`. Codex по умолчанию не пускает команды в сеть: разрешите, когда спросит, иначе нечего будет измерить.
@@ -47,22 +49,22 @@ codex plugin add twwa-growth@twwa
 ### GitHub Copilot CLI и VS Code
 
 ```
-copilot plugin marketplace add The-White-Whale-Agency/twwa-growth
-copilot plugin install twwa-growth@twwa
+copilot plugin marketplace add The-White-Whale-Agency/white-whale-growth
+copilot plugin install white-whale-growth@white-whale
 ```
 
-В VS Code: палитра команд, **Chat: Install Plugin from Source**, адрес `https://github.com/The-White-Whale-Agency/twwa-growth`.
+В VS Code: палитра команд, **Chat: Install Plugin from Source**, адрес `https://github.com/The-White-Whale-Agency/white-whale-growth`.
 
 ### Google Antigravity
 
 ```
-agy plugin install https://github.com/The-White-Whale-Agency/twwa-growth
+agy plugin install https://github.com/The-White-Whale-Agency/white-whale-growth
 ```
 
 ### Grok Build (бывший Cursor)
 
 ```
-git clone https://github.com/The-White-Whale-Agency/twwa-growth ~/.cursor/plugins/local/twwa-growth
+git clone https://github.com/The-White-Whale-Agency/white-whale-growth ~/.cursor/plugins/local/white-whale-growth
 ```
 
 Перезапустите программу или выполните **Developer: Reload Window** и проверьте раздел **Customize**.
@@ -79,10 +81,10 @@ git clone https://github.com/The-White-Whale-Agency/twwa-growth ~/.cursor/plugin
 
 ## Как пользоваться
 
-Откройте папку сайта (или любую папку, если есть только адрес). В Claude Code напишите `/twwa-growth`, в другом ассистенте:
+Откройте папку сайта (или любую папку, если есть только адрес). В Claude Code напишите `/ww-growth`, в другом ассистенте:
 
 ```
-Используй twwa-growth для этого сайта.
+Используй White Whale Growth для этого сайта.
 ```
 
 Больше ничего запоминать не нужно. В первый раз плагин проверит всё. Потом будет говорить, где вы сейчас и какой следующий шаг.
@@ -95,14 +97,14 @@ git clone https://github.com/The-White-Whale-Agency/twwa-growth ~/.cursor/plugin
 
 | Скилл | Что делает |
 |---|---|
-| `/twwa-growth` | Начало: сам выбирает нужный шаг |
-| `/twwa-audit` | Проверяет всё и говорит, что делать в первую очередь |
-| `/twwa-fix` | Вносит изменение безопасно: отдельная ветка, тесты, ваше «да», проверка на сайте, откат |
-| `/twwa-content` | Планирует и пишет страницы и статьи из ваших фактов |
-| `/twwa-backlinks` | Находит сайты, которые должны о вас упомянуть, и пишет им только с вашего разрешения |
-| `/twwa-local` | Google Карты: профиль компании и отзывы |
-| `/twwa-ai` | Называют ли вас ChatGPT, Gemini и ИИ-ответы Google |
-| `/twwa-progress` | Помогло ли: цифры, заявки, отчёты |
+| `/ww-growth` | Начало: сам выбирает нужный шаг |
+| `/ww-audit` | Проверяет всё и говорит, что делать в первую очередь |
+| `/ww-fix` | Вносит изменение безопасно: отдельная ветка, тесты, ваше «да», проверка на сайте, откат |
+| `/ww-content` | Планирует и пишет страницы и статьи из ваших фактов |
+| `/ww-backlinks` | Находит сайты, которые должны о вас упомянуть, и пишет им только с вашего разрешения |
+| `/ww-local` | Google Карты: профиль компании и отзывы |
+| `/ww-ai` | Называют ли вас ChatGPT, Gemini и ИИ-ответы Google |
+| `/ww-progress` | Помогло ли: цифры, заявки, отчёты |
 
 Круг простой: **audit → исправления (fix, content, backlinks, local, ai) → progress → снова audit**.
 

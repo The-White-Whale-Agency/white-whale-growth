@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = ("twwa-growth", "twwa-audit", "twwa-fix", "twwa-content", "twwa-backlinks", "twwa-local", "twwa-ai", "twwa-progress")
-AGENTS = ("twwa-audit-code", "twwa-audit-browser", "twwa-audit-content", "twwa-audit-market", "twwa-audit-verifier",
-          "twwa-writer", "twwa-quality-reviewer")
+SKILLS = ("ww-growth", "ww-audit", "ww-fix", "ww-content", "ww-backlinks", "ww-local", "ww-ai", "ww-progress")
+AGENTS = ("ww-audit-code", "ww-audit-browser", "ww-audit-content", "ww-audit-market", "ww-audit-verifier",
+          "ww-writer", "ww-quality-reviewer")
 DOCS = sorted(ROOT.glob("skills/**/*.md")) + sorted(ROOT.glob("agents/*.md")) + sorted(ROOT.glob("references/*.md")) + [ROOT / "README.md"]
 CALL = re.compile(r"(?<![\w/])(?:scripts/)?([a-z_0-9]+)\.py\"?((?: +[^\s`|;)]+)*)")
 
@@ -50,12 +50,12 @@ class LayoutTests(unittest.TestCase):
             self.assertIn("\nname: %s\n" % name, (ROOT / "agents" / (name + ".md")).read_text(encoding="utf-8"))
 
     def test_the_router_names_every_other_skill(self):
-        text = (ROOT / "skills/twwa-growth/SKILL.md").read_text(encoding="utf-8")
+        text = (ROOT / "skills/ww-growth/SKILL.md").read_text(encoding="utf-8")
         for name in SKILLS[1:]:
             self.assertIn(name, text)
 
     def test_no_text_names_a_removed_skill(self):
-        gone = re.compile(r"twwa-(check|onboard|serp-teardown|plan|ship|tech|pages|gbp|reviews|leads|ai-visibility|offsite|measure|weekly|report|writer-de)\b(?![-/])")
+        gone = re.compile(r"ww-(check|onboard|serp-teardown|plan|ship|tech|pages|gbp|reviews|leads|ai-visibility|offsite|measure|weekly|report|writer-de)\b(?![-/])")
         hits = []
         for path in DOCS + sorted((ROOT / "scripts").rglob("*.py")):
             for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

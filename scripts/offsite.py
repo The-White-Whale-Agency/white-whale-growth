@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Off-site and citations: German source catalogue by vertical, a ranked plan (tier-1 gaps first, then sources the AI
 engines cite where competitors appear, then memberships, partner finders and local press), a tracker in offsite.json,
-and an outreach lint. The plugin never submits a listing, sends an e-mail or posts anywhere: the client or TWWA sends, after `send-check` passes.
+and an outreach lint. The plugin never submits a listing, sends an e-mail or posts anywhere: the client or the agency sends, after `send-check` passes.
 Banned: link exchanges, paid links without rel=sponsored, PBNs, self-published "best of" lists naming the client."""
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, spend, state as st  # noqa: E402
+from ww_lib import cli, spend, state as st  # noqa: E402
 
 BANNED = [(r"link(tausch|exchange)|gegenseitig(e|en)? (verlink|link)|backlink.?tausch", "Linktausch"),
           (r"(kaufen|bezahl\w*|gegen gebühr).{0,40}\b(link|backlink|artikel)|gastartikel gegen", "bezahlter Link ohne Kennzeichnung"),
@@ -106,7 +106,7 @@ def lint(text: str) -> List[Dict[str, Any]]:
     return out
 
 
-# Legal channel rules for outreach in Germany (summary, not legal advice; skills/twwa-backlinks/references/outreach-law-de.md).
+# Legal channel rules for outreach in Germany (summary, not legal advice; skills/ww-backlinks/references/outreach-law-de.md).
 # E-mail, messenger and contact forms used for advertising need prior express consent, also between businesses
 # (§ 7 Abs. 2 Nr. 2 UWG). Asking a third party to list or mention the client is advertising for the client.
 RELATIONSHIPS = {
@@ -119,23 +119,28 @@ RELATIONSHIPS = {
 }
 
 
+def send_mode(cfg: Dict[str, Any]) -> str:
+    mode = (cfg.get("outreach") or {}).get("send_mode", "draft_only")
+    return {"twwa_sends": "agency_sends"}.get(mode, mode)  # the name before 0.5.0
+
+
 def send_check(cfg: Dict[str, Any], relationship: str, channel: str, sender: str) -> Dict[str, Any]:
     o = cfg.get("outreach") or {}
-    mode = o.get("send_mode", "draft_only")
+    mode = send_mode(cfg)
     problems = []
     why, allowed = RELATIONSHIPS[relationship]
     if channel not in allowed:
         problems.append("Kanal %s ist für Beziehung '%s' nicht zulässig: %s" % (channel, relationship, why))
-    if sender == "twwa":
-        if mode != "twwa_sends":
-            problems.append("outreach.send_mode ist '%s', nicht 'twwa_sends'" % mode)
+    if sender == "agency":
+        if mode != "agency_sends":
+            problems.append("outreach.send_mode ist '%s', nicht 'agency_sends'" % mode)
         if not (o.get("mandate") or {}).get("granted"):
             problems.append("kein schriftlicher Auftrag des Kunden erfasst (outreach.mandate)")
     if sender == "client" and mode == "draft_only":
         pass  # the client always may send his own mail; draft_only only means the plugin itself sends nothing
     return {"relationship": relationship, "channel": channel, "sender": sender, "allowed": not problems, "rule_de": why,
             "problems": problems, "requirements_de": [
-                "Absender klar: Name des Betriebs%s, vollständige Signatur mit Impressumsangaben" % (" und „im Auftrag durch The White Whale Agency“" if sender == "twwa" else ""),
+                "Absender klar: Name des Betriebs%s, vollständige Signatur mit Impressumsangaben" % (" und „im Auftrag durch <Name der Agentur>“" if sender == "agency" else ""),
                 "ein Satz zum Widerspruch: „Falls Sie keine weiteren Nachrichten wünschen, genügt eine kurze Antwort.“",
                 "keine Nachfass-Serie: höchstens eine Erinnerung, nur bei member/partner/invited",
                 "Versand protokollieren: offsite.py track <id> --status submitted"]}
@@ -179,10 +184,10 @@ def main() -> int:
     sp.add_argument("--kind", choices=("citation", "membership", "press", "mention", "partner"), default=None)
     sp.add_argument("--note", default=None)
     sp.set_defaults(fn=cmd_track)
-    sp = cli.add_sub(subs, "send-check", "may this draft go out, via this channel, from the client or from TWWA? (exit 4 = no)")
+    sp = cli.add_sub(subs, "send-check", "may this draft go out, via this channel, from the client or from the agency? (exit 4 = no)")
     sp.add_argument("--relationship", required=True, choices=sorted(RELATIONSHIPS))
     sp.add_argument("--channel", required=True, choices=("email", "form", "phone", "letter", "portal"))
-    sp.add_argument("--sender", required=True, choices=("client", "twwa"))
+    sp.add_argument("--sender", required=True, choices=("client", "agency"))
     sp.add_argument("--file", default=None, help="the draft; it is linted too")
     sp.set_defaults(fn=cmd_send_check)
     sp = cli.add_sub(subs, "lint", "outreach draft lint (banned tactics)")

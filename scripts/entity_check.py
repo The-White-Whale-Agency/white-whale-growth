@@ -12,8 +12,8 @@ from urllib.parse import urljoin, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, htmlx, http, state as st  # noqa: E402
-from twwa_lib.textde import fold_umlauts, norm_address, norm_name, norm_phone  # noqa: E402
+from ww_lib import cli, htmlx, http, state as st  # noqa: E402
+from ww_lib.textde import fold_umlauts, norm_address, norm_name, norm_phone  # noqa: E402
 
 FIELDS = ("name", "street", "zip", "city", "phone", "url")
 

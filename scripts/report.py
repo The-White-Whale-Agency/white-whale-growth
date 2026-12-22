@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-page German monthly owner report (spec 6, dossier 09 §5, 12): leads with qualified Anfragen, compares them
 with what lead portals charge (shared inquiries), then visibility (Google, Maps, AI), what was done and what it did,
-and exactly one request to the owner. No prices for TWWA's work, no guarantees, missing numbers say "nicht erfasst"."""
+and exactly one request to the owner. No prices for the agency's work, no guarantees, missing numbers say "nicht erfasst"."""
 from __future__ import annotations
 
 import os
@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, state as st  # noqa: E402
+from ww_lib import cli, state as st  # noqa: E402
 
 PORTAL_EUR = (50, 120)  # per inquiry, shared with 3-5 firms (dossier 12)
 
@@ -32,8 +32,8 @@ def _n(v: Any) -> str:
 
 def owner_request(state: Path) -> str:
     cfg = st.load_config(state)
-    import twwa_actions  # type: ignore
-    acts = twwa_actions.fold(st.read_jsonl(state / "actions.jsonl"))
+    import ww_actions  # type: ignore
+    acts = ww_actions.fold(st.read_jsonl(state / "actions.jsonl"))
     waiting = [a for a in acts.values() if a.get("state") == "proposed" and (a.get("risk") in ("R2", "R3"))]
     if waiting:
         a = waiting[0]
@@ -54,8 +54,8 @@ def build(state: Path, month: str) -> str:
     perf = gbp.get("performance") or {}
     nb = [r for r in gsc.get("rows", []) if r.get("branded") is False]
     clicks_nb = sum(r["clicks"] for r in nb) if gsc else None
-    import twwa_actions  # type: ignore
-    acts = twwa_actions.fold(st.read_jsonl(state / "actions.jsonl"))
+    import ww_actions  # type: ignore
+    acts = ww_actions.fold(st.read_jsonl(state / "actions.jsonl"))
     shipped = [a for a in acts.values() if (a.get("shipped_at") or "")[:7] == month]
     measured = [a for a in acts.values() if (a.get("measured_at") or "")[:7] == month]
     q = leads["qualified"]

@@ -6,11 +6,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
+import ww_testutil as tu  # noqa: F401  (puts scripts/ on sys.path)
 
 import code_scan
 import opportunities
-from twwa_lib import state as st
+from ww_lib import state as st
 
 TOWNS = ["Potsdam", "Werder", "Teltow", "Stahnsdorf", "Kleinmachnow", "Beelitz", "Michendorf", "Schwielowsee", "Nuthetal", "Caputh"]
 TEXT = ("Wir verputzen Fassaden mit mineralischem Kalkputz und prüfen vorher den Untergrund auf Feuchtigkeit und Salze. "
@@ -19,9 +19,9 @@ TEXT = ("Wir verputzen Fassaden mit mineralischem Kalkputz und prüfen vorher de
 
 class SiteSpamTests(unittest.TestCase):
     def audit(self, pages):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-spam-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-spam-"))
         self.addCleanup(shutil.rmtree, tmp, True)
-        state = tmp / ".twwa-growth"
+        state = tmp / ".white-whale-growth"
         st.save_json(state / "config.json", {"site": {"money_pages": ["/"]}})
         st.save_json(state / "business.json", {"name": "Muster Putz", "business_type": "local", "trade": "Putz",
                                                 "services": [{"name": "Fassade"}], "address": {"city": "Potsdam"},
@@ -51,7 +51,7 @@ class SiteSpamTests(unittest.TestCase):
 
 class BackButtonTests(unittest.TestCase):
     def scan(self, files):
-        tmp = Path(tempfile.mkdtemp(prefix="twwa-code-"))
+        tmp = Path(tempfile.mkdtemp(prefix="ww-code-"))
         self.addCleanup(shutil.rmtree, tmp, True)
         (tmp / "package.json").write_text('{"dependencies": {"astro": "5"}}')
         for rel, text in files.items():

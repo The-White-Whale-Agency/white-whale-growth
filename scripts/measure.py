@@ -17,8 +17,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, state as st  # noqa: E402
-from twwa_lib.stats import diff_in_diff  # noqa: E402
+from ww_lib import cli, connect, state as st  # noqa: E402
+from ww_lib.stats import diff_in_diff  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
 PCT_SCALE = 1.0  # stats.pct_change unit, set below
@@ -120,15 +120,15 @@ def evaluate(state: Path, a: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, A
 def cmd_evaluate(args: Any) -> int:
     state = st.require_state(args)
     cfg = st.load_config(state)
-    import twwa_actions  # type: ignore
-    due = twwa_actions.due_actions(state, cfg) if not args.action else [twwa_actions.get_action(state, args.action)]
+    import ww_actions  # type: ignore
+    due = ww_actions.due_actions(state, cfg) if not args.action else [ww_actions.get_action(state, args.action)]
     out = []
     for a in due:
         res = evaluate(state, a, cfg)
         res["action_id"] = a["action_id"]
         out.append(res)
         if args.write:
-            subprocess.run([sys.executable, str(SCRIPTS / "twwa_actions.py"), "measure", a["action_id"], "--verdict", res["verdict"],
+            subprocess.run([sys.executable, str(SCRIPTS / "ww_actions.py"), "measure", a["action_id"], "--verdict", res["verdict"],
                             "--confidence", res["confidence"], "--text-de", res["text_de"], "--state", str(state)], check=False, capture_output=True)
             subprocess.run([sys.executable, str(SCRIPTS / "learning.py"), "record", "--state", str(state), "--action", a["action_id"],
                             "--verdict", res["verdict"], "--confidence", res["confidence"],
@@ -173,8 +173,8 @@ def cmd_alerts(args: Any) -> int:
 
 def cmd_baseline(args: Any) -> int:
     state = st.require_state(args)
-    import twwa_actions  # type: ignore
-    a = twwa_actions.get_action(state, args.action)
+    import ww_actions  # type: ignore
+    a = ww_actions.get_action(state, args.action)
     snaps = _gsc_snaps(state)
     if not snaps:
         cli.die(cli.EXIT_NOCREDS, "no GSC snapshot: run gsc.py snapshot first")

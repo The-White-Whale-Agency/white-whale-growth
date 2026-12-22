@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "twwa-growth",
-  "version": "0.4.1",
+  "name": "white-whale-growth",
+  "version": "0.5.0",
   "description": "Get a website found and turn visitors into customers: a full audit of site, code and market, safe fixes, content, backlinks with permission, local and AI visibility, measured progress. For any business.",
   "author": {
     "name": "The White Whale Agency",
     "url": "https://thewhitewhaleagency.com"
   },
-  "homepage": "https://github.com/The-White-Whale-Agency/twwa-growth",
-  "repository": "https://github.com/The-White-Whale-Agency/twwa-growth",
+  "homepage": "https://github.com/The-White-Whale-Agency/white-whale-growth",
+  "repository": "https://github.com/The-White-Whale-Agency/white-whale-growth",
   "license": "MIT",
   "keywords": [
     "seo",
@@ -18,5 +18,15 @@
     "local-seo",
     "ai-search",
     "google-business-profile"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "White Whale Growth",
+        "developerName": "The White Whale Agency",
+        "shortDescription": "Get a website found and turn visitors into customers.",
+        "websiteURL": "https://github.com/The-White-Whale-Agency/white-whale-growth"
+      }
+    }
+  }
 }

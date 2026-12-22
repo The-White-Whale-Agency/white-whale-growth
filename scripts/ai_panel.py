@@ -13,9 +13,9 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, http, providers as pv, state as st  # noqa: E402
-from twwa_lib.stats import intervals_overlap, wilson  # noqa: E402
-from twwa_lib.textde import fold_umlauts, norm_name  # noqa: E402
+from ww_lib import cli, connect, http, providers as pv, state as st  # noqa: E402
+from ww_lib.stats import intervals_overlap, wilson  # noqa: E402
+from ww_lib.textde import fold_umlauts, norm_name  # noqa: E402
 
 ENGINES = ("chatgpt", "gemini", "ai_mode", "perplexity")
 MIX = (("recommendation", 0.40), ("need", 0.25), ("cost_process", 0.20), ("brand", 0.15))
@@ -131,7 +131,7 @@ def cmd_run(args: Any) -> int:
         cli.emit({"dry_run": True, "calls": calls, "engines": {k: v["id"] for k, v in avail.items()}, "estimated_usd": round(usd, 3)}, args,
                  "Dry run: %d calls (%s), about %.2f USD. Re-run with --execute." % (calls, ", ".join("%s via %s" % (k, v["id"]) for k, v in avail.items()), usd))
         return cli.EXIT_OK
-    from twwa_lib import spend
+    from ww_lib import spend
     spend.guard(state, usd)
     runs = []
     for p in prompts:
@@ -227,7 +227,7 @@ def cmd_gaps(args: Any) -> int:
     listed = {host(x.get("url") or x.get("domain") or "") for x in (st.load_json(state / "offsite.json", {}) or {}).get("entries", [])}
     gaps = [c for c in snap.get("cited_domains", []) if c["domain_type"] in ("directory", "association", "publisher", "lead_portal", "business")
             and c["domain"] not in listed and c["domain_type"] != "client"]
-    cli.emit(gaps, args, "Zitierte Quellen ohne Eintrag des Kunden (an twwa-backlinks):\n" + "\n".join("  %s (%s, %dx)" % (g["domain"], g["domain_type"], g["count"]) for g in gaps[:15]))
+    cli.emit(gaps, args, "Zitierte Quellen ohne Eintrag des Kunden (an ww-backlinks):\n" + "\n".join("  %s (%s, %dx)" % (g["domain"], g["domain_type"], g["count"]) for g in gaps[:15]))
     return cli.EXIT_OK
 
 

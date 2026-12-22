@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu
+import ww_testutil as tu
 
 LIST = """<html lang="en"><head><title>7 best invoicing tools for freelancers</title></head><body><h1>Best invoicing tools</h1>
 <p>Our picks.</p><a href="https://rival.example/">Rival</a> <a href="https://www.other.example/pricing">Other</a>

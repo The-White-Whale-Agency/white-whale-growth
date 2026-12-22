@@ -19,7 +19,7 @@ from typing import Any, Dict, List
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from twwa_lib import cli, connect, htmlx, http, state as st  # noqa: E402
+from ww_lib import cli, connect, htmlx, http, state as st  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
 BOTS = [("Googlebot", r"Googlebot"), ("Bingbot", r"bingbot"), ("OAI-SearchBot", r"OAI-SearchBot"), ("ChatGPT-User", r"ChatGPT-User"),
@@ -86,9 +86,9 @@ def bots(state: Path, log_file: str, verify: bool = False) -> Dict[str, Any]:
         f = first.setdefault(path, {})
         if who not in f or str(ts) < f[who]:
             f[who] = str(ts)
-    import twwa_actions  # type: ignore
+    import ww_actions  # type: ignore
     ttfc = []
-    for a in twwa_actions.fold(st.read_jsonl(state / "actions.jsonl")).values():
+    for a in ww_actions.fold(st.read_jsonl(state / "actions.jsonl")).values():
         if a.get("type") == "new_page" and a.get("shipped_at"):
             for p in a.get("pages_affected") or []:
                 g = (first.get(p) or {}).get("Googlebot")

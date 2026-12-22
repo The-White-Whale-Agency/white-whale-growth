@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from twwa_testutil import FIX, run, run_json
+from ww_testutil import FIX, run, run_json
 
 TD = FIX / "teardown"
 
@@ -18,27 +18,27 @@ class Workspace(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         shutil.copytree(FIX, self.tmp / "m")
         self.repo = self.tmp / "m" / "repo"
-        shutil.copytree(self.tmp / "m" / ".twwa-growth", self.repo / ".twwa-growth")
-        self.state = str(self.repo / ".twwa-growth")
+        shutil.copytree(self.tmp / "m" / ".white-whale-growth", self.repo / ".white-whale-growth")
+        self.state = str(self.repo / ".white-whale-growth")
         self.agency = self.tmp / "agency"
 
     def tearDown(self) -> None:
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def r(self, script, *a, extra_env=None):
-        env = {"TWWA_AGENCY_DIR": str(self.agency)}
+        env = {"WW_AGENCY_DIR": str(self.agency)}
         env.update(extra_env or {})
         return run(script, *a, cwd=str(self.repo), extra_env=env)
 
     def rj(self, script, *a):
-        return run_json(script, *a, cwd=str(self.repo), extra_env={"TWWA_AGENCY_DIR": str(self.agency)})
+        return run_json(script, *a, cwd=str(self.repo), extra_env={"WW_AGENCY_DIR": str(self.agency)})
 
 
 class ProviderTests(Workspace):
     def test_no_creds_exit_3_and_dry_run(self):
         code, out = self.rj("providers.py", "pick", "serp_maps")
         self.assertEqual(code, 3)
-        code, _, _ = self.r("providers.py", "call", "serp_organic", "--params", '{"query":"x"}', extra_env={"DATAFORSEO_LOGIN": "a", "DATAFORSEO_PASSWORD": "b", "TWWA_AGENCY_DIR": str(self.agency)})
+        code, _, _ = self.r("providers.py", "call", "serp_organic", "--params", '{"query":"x"}', extra_env={"DATAFORSEO_LOGIN": "a", "DATAFORSEO_PASSWORD": "b", "WW_AGENCY_DIR": str(self.agency)})
         self.assertEqual(code, 0)
 
     def test_dataforseo_fixture_normalises(self):
@@ -128,8 +128,8 @@ class SafetyTests(Workspace):
         self.assertEqual(self.r("offsite.py", "send-check", "--relationship", "member", "--channel", "email", "--sender", "client", "--file", str(f))[0], 0)
         self.assertEqual(self.r("offsite.py", "send-check", "--relationship", "cold", "--channel", "email", "--sender", "client")[0], 4)
         self.assertEqual(self.r("offsite.py", "send-check", "--relationship", "cold", "--channel", "letter", "--sender", "client")[0], 0)
-        # agency sending needs send_mode twwa_sends and a recorded mandate
-        self.assertEqual(self.r("offsite.py", "send-check", "--relationship", "member", "--channel", "email", "--sender", "twwa")[0], 4)
+        # agency sending needs send_mode agency_sends and a recorded mandate
+        self.assertEqual(self.r("offsite.py", "send-check", "--relationship", "member", "--channel", "email", "--sender", "agency")[0], 4)
 
     def test_review_reply_blocks_incentive(self):
         f = self.repo / "reply.txt"

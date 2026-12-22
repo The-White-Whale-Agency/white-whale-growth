@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import twwa_testutil as tu
+import ww_testutil as tu
 
 PAGE = """<!doctype html><html lang="en"><head><title>Acme invoicing for freelancers</title>
 <meta name="description" content="Acme sends invoices, tracks payments and reminds late payers, built for freelancers.">
@@ -18,9 +18,9 @@ PAGE = """<!doctype html><html lang="en"><head><title>Acme invoicing for freelan
 
 class Base(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="twwa-audit-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="ww-audit-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.out = self.tmp / "twwa-audit" / "2026-11-17"
+        self.out = self.tmp / "ww-audit" / "2026-11-17"
 
     def put(self, name, data, folder=None):
         folder = folder or self.out
@@ -96,7 +96,7 @@ class ScoreTests(Base):
 
     def test_progress_against_the_previous_audit(self):
         self.put("scores.json", {"date": "2026-10-01", "total": 60, "pillars": {"technical": {"score": 70}}},
-                 folder=self.tmp / "twwa-audit" / "2026-10-01")
+                 folder=self.tmp / "ww-audit" / "2026-10-01")
         self.raw()
         out = self.report()
         self.assertEqual(out["previous"]["date"], "2026-10-01")
