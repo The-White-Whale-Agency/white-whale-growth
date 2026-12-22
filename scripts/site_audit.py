@@ -812,7 +812,9 @@ def check_conversion(ctx: Ctx, info: Dict[str, Any]) -> None:
     if not forms and ctx.business_type in ("saas", "shop", "content", "online"):
         pass  # these sell through sign-up or checkout buttons, which the first-screen rule covers
     elif not forms:
-        ctx.add(F("cro.form.missing", "cro", "P2", "Kein Anfrageformular", "%s hat kein Formular für Anfragen." % path, evidence=dict(ev, snippet="kein form"), action_type="cro_change"))
+        direct = page.wa_links or page.tel_links  # many trades take enquiries by phone or chat only
+        ctx.add(F("cro.form.missing", "cro", "P3" if direct else "P2", "Kein Anfrageformular", "%s hat kein Formular für Anfragen%s." % (path, "; Telefon oder WhatsApp sind verlinkt" if direct else ""),
+                  evidence=dict(ev, snippet="kein form"), action_type="cro_change"))
     else:
         f = forms[0]
         blob = " ".join([f.get("text") or ""] + [l.get("text") or "" for l in f["labels"]] + ["%s %s %s %s" % (x.get("name"), x.get("placeholder"), x.get("aria_label"), " ".join(x.get("options") or [])) for x in f["fields"]])

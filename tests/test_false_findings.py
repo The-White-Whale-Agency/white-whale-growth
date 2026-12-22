@@ -92,5 +92,40 @@ class SitemapTests(unittest.TestCase):
         self.assertNotIn(HOST + "/en", broken[0]["detail_de"])
 
 
+class ContactWithoutFormTests(unittest.TestCase):
+    def severity(self, body):
+        tmp = Path(tempfile.mkdtemp(prefix="twwa-cf-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        fixture = tmp / "http.json"
+        fixture.write_text(json.dumps({"responses": {HOST + "/": {"text": page(body)}}}), encoding="utf-8")
+        _, out = tu.run_json("site_audit.py", "live", HOST + "/", "--fixture", str(fixture), cwd=str(tmp))
+        return [f["severity"] for f in out["findings"] if f["id"] == "cro.form.missing"]
+
+    def test_whatsapp_or_phone_is_a_way_to_ask(self):
+        self.assertEqual(self.severity('<a href="https://wa.me/497311234567">WhatsApp</a>'), ["P3"])
+        self.assertEqual(self.severity('<a href="tel:+497311234567">Anrufen</a>'), ["P3"])
+        self.assertEqual(self.severity("Willkommen"), ["P2"])
+
+
+class ReportTests(unittest.TestCase):
+    def test_a_translated_report_has_no_internal_words(self):
+        tmp = Path(tempfile.mkdtemp(prefix="twwa-rep-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        (tmp / "raw.json").write_text(json.dumps({"url": HOST, "date": "2026-12-22", "collectors": [], "inventory": {}, "pages": [], "findings": [
+            {"id": "legal.form.privacy_notice", "pillar": "trust", "severity": "P2", "status": "verified", "title_de": "Hinweis fehlt", "detail_de": "x"}],
+            "opportunities": [{"kind": "ai_control_unchecked", "reason_de": "Einstellung in der Search Console prüfen"}]}), encoding="utf-8")
+        (tmp / "summary.json").write_text(json.dumps({"actions": [{"title": "Preis nennen", "status": "needs your decision"}]}), encoding="utf-8")
+        _, listed = tu.run_json("audit.py", "candidates", "--dir", str(tmp))
+        self.assertIn("ai_control_unchecked", [t["id"] for t in listed["to_translate"]])
+        (tmp / "texts.json").write_text(json.dumps({"ai_control_unchecked": {"title": "Проверьте настройку в Search Console", "detail": ""}}), encoding="utf-8")
+        code, _, err = tu.run("audit.py", "report", "--dir", str(tmp), "--lang", "ru")
+        self.assertEqual(code, 0, err)
+        report = (tmp / "report.md").read_text(encoding="utf-8")
+        for wanted in ("Доверие и закон", "нужно ваше решение", "Проверьте настройку в Search Console"):
+            self.assertIn(wanted, report)
+        for unwanted in ("ai_control_unchecked", "needs your decision", "Einstellung in der"):
+            self.assertNotIn(unwanted, report)
+
+
 if __name__ == "__main__":
     unittest.main()

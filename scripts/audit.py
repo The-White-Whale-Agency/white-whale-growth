@@ -52,7 +52,8 @@ LABELS = {
            "tests": "Tests that were run", "checked": "What was examined", "pages": "pages crawled", "files": "source files read", "stack": "technology",
            "missing": "Not checked", "clean": "No broken rule found in the areas examined.",
            "pillars": {"technical": "Indexing and technique", "code": "Code", "speed": "Speed", "content": "Content", "conversion": "Turning visitors into customers",
-                       "visibility": "Visibility in Google and AI", "authority": "Links and reputation", "trust": "Safety and law"}},
+                       "visibility": "Visibility in Google and AI", "authority": "Links and reputation", "trust": "Trust and law"},
+           "states": {}},
     "de": {"title": "Website-Audit", "overall": "Gesamt", "of": "Bereiche geprüft", "area": "Bereich", "score": "Wert", "change": "Veränderung",
            "partial": "teilweise", "none": "nicht geprüft", "actions": "Das zuerst tun", "why": "Warum", "where": "Wo", "fix": "Lösung", "effort": "Aufwand",
            "status": "Stand", "rivals": "Wer vor Ihnen liegt", "found": "Was nicht stimmt", "places": "Stellen", "maybe": "Unbestätigt (vor Änderungen prüfen)",
@@ -60,7 +61,8 @@ LABELS = {
            "tests": "Ausgeführte Tests", "checked": "Was geprüft wurde", "pages": "Seiten gecrawlt", "files": "Quelldateien gelesen", "stack": "Technik",
            "missing": "Nicht geprüft", "clean": "In den geprüften Bereichen wurde keine Regel verletzt.",
            "pillars": {"technical": "Indexierung und Technik", "code": "Code", "speed": "Geschwindigkeit", "content": "Inhalte", "conversion": "Aus Besuchern Kunden machen",
-                       "visibility": "Sichtbarkeit in Google und KI", "authority": "Links und Ruf", "trust": "Sicherheit und Recht"}},
+                       "visibility": "Sichtbarkeit in Google und KI", "authority": "Links und Ruf", "trust": "Vertrauen und Recht"},
+           "states": {"ready to do": "sofort machbar", "needs your facts": "braucht Ihre Angaben", "needs your decision": "braucht Ihre Entscheidung"}},
     "ru": {"title": "Аудит сайта", "overall": "Общая оценка", "of": "разделов проверено", "area": "Раздел", "score": "Оценка", "change": "Изменение",
            "partial": "частично", "none": "не проверено", "actions": "Сделать в первую очередь", "why": "Почему", "where": "Где", "fix": "Исправление", "effort": "Время",
            "status": "Состояние", "rivals": "Кто вас обгоняет", "found": "Что не так", "places": "мест", "maybe": "Не подтверждено (проверить перед правкой)",
@@ -68,7 +70,8 @@ LABELS = {
            "tests": "Какие тесты запускались", "checked": "Что проверено", "pages": "страниц обойдено", "files": "файлов кода прочитано", "stack": "технологии",
            "missing": "Не проверено", "clean": "В проверенных разделах нарушений не найдено.",
            "pillars": {"technical": "Индексация и техника", "code": "Код", "speed": "Скорость", "content": "Тексты и страницы", "conversion": "Превращение посетителей в клиентов",
-                       "visibility": "Видимость в Google и ИИ", "authority": "Ссылки и репутация", "trust": "Безопасность и закон"}},
+                       "visibility": "Видимость в Google и ИИ", "authority": "Ссылки и репутация", "trust": "Доверие и закон"},
+           "states": {"ready to do": "можно делать сразу", "needs your facts": "нужны ваши факты", "needs your decision": "нужно ваше решение"}},
 }
 
 
@@ -360,7 +363,7 @@ def view(folder: Path, lang: str) -> Dict[str, Any]:
     return {"L": L, "site": raw.get("url") or raw.get("repo") or "", "date": raw.get("date", ""), "total": m["total"], "rows": rows,
             "scored": sum(1 for r in rows if r[3] is not None), "previous": prev, "pillars": m["pillars"], "summary": summary,
             "found": _grouped(m["confirmed"], texts), "maybe": _grouped(m["unconfirmed"], texts),
-            "opportunities": raw.get("opportunities", []), "examined": examined, "missing": missing}
+            "opportunities": raw.get("opportunities", []), "texts": texts, "examined": examined, "missing": missing}
 
 
 def _items(summary: Dict[str, Any], key: str) -> List[Dict[str, Any]]:
@@ -378,7 +381,8 @@ def sections(v: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     actions = []
     for i, a in enumerate(_items(s, "actions"), 1):
-        lines = ["%s: %s" % (L[k], a[k]) for k in ("why", "where", "fix", "effort", "status") if a.get(k)]
+        shown = dict(a, status=L["states"].get(a.get("status"), a.get("status")))
+        lines = ["%s: %s" % (L[k], shown[k]) for k in ("why", "where", "fix", "effort", "status") if shown.get(k)]
         actions.append({"title": "%d. %s" % (i, a.get("title", "")), "lines": lines})
     add(L["actions"], actions)
     add(L["rivals"], [{"title": c.get("name", ""), "url": c.get("url"), "lines": [str(w) for w in c.get("why") or []]} for c in _items(s, "competitors")])
@@ -392,8 +396,12 @@ def sections(v: Dict[str, Any]) -> List[Dict[str, Any]]:
     add(L["found"], found or [{"title": L["clean"], "lines": []}])
     add(L["maybe"], [{"title": "[%s] %s" % (g["severity"], g["title"]), "lines": [x for x in [g["detail"], ", ".join(g["places"][:3])] if x]}
                      for pillar in PILLARS for g in v["maybe"].get(pillar, [])])
-    add(L["data"], [{"title": str(o.get("query") or o.get("page") or o.get("kind")), "lines": [str(o.get("reason_de") or o.get("reason") or o.get("kind"))]}
-                    for o in v["opportunities"][:15]])
+    data = []
+    for o in v["opportunities"][:15]:
+        name = o.get("query") or o.get("page")
+        reason = str((v["texts"].get(o.get("kind")) or {}).get("title") or o.get("reason_de") or o.get("reason") or o.get("kind"))
+        data.append({"title": str(name) if name else reason, "lines": [reason] if name else []})  # the kind is an internal word
+    add(L["data"], data)
     add(L["calendar"], [{"title": "%s %s: %s" % (L["week"], c.get("week", "?"), c.get("title", "")),
                          "lines": ["%s: %s" % (L["query"], c["target_query"])] if c.get("target_query") else []} for c in _items(s, "calendar")])
     add(L["tests"], [{"title": "%s: %s" % (t.get("command", ""), t.get("result", "")), "lines": [t["note"]] if t.get("note") else []} for t in _items(s, "tests")])
@@ -474,6 +482,9 @@ def cmd_candidates(args: Any) -> int:
     for f in (_load(folder / "raw.json", {}) or {}).get("findings", []):
         if f.get("severity") != "info":
             rules.setdefault(f["id"], {"id": f["id"], "lang": "de" if f.get("title_de") else "en", "title": _title(f), "detail": _detail(f)})
+    for o in (_load(folder / "raw.json", {}) or {}).get("opportunities", []):
+        if o.get("kind") and (o.get("reason_de") or o.get("reason")):
+            rules.setdefault(o["kind"], {"id": o["kind"], "lang": "de" if o.get("reason_de") else "en", "title": o.get("reason_de") or o.get("reason"), "detail": ""})
     cli.emit({"to_verify": to_verify, "to_translate": list(rules.values())}, args,
              "%d findings to verify, %d rule texts" % (len(to_verify), len(rules)))
     return cli.EXIT_OK
