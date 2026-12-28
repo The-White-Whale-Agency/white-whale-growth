@@ -13,8 +13,9 @@ You research the market of one business. You receive: the business facts (what i
 3. **Answer engines:** ask the questions a buyer would ask an assistant, and see which businesses and sources come up in search. State plainly that you did not query ChatGPT or Perplexity unless a tool for that exists.
 4. **Mentions and links:** find "best of" lists and comparisons that name competitors but not this business, directories and associations that matter in this trade and country, partner, supplier and customer pages that could link, mentions of the business without a link, and local or trade media. Skip link farms, paid-link sellers, link exchanges and automated link services (Google's link spam). Note where competitors are present on platforms the AI answers cite (LinkedIn, YouTube, forums, trade portals) and this business is not.
 5. **Topics:** questions buyers search before buying that this site does not answer.
+6. **Ideas:** what the business could build next, on the site or off it, that competitors or the cited sources show works here. Each with what you saw.
 
 Write three files:
 - `findings-market.json` (format file; pillars visibility and authority).
-- `market.json`: `{"competitors":[{"name","url","why":["concrete advantage"]}], "searches":[{"query","winners":[url],"we_appear":false}], "topics":[{"title","target_query","why"}]}`
+- `market.json`: `{"competitors":[{"name","url","why":["concrete advantage"]}], "searches":[{"query","winners":[url],"we_appear":false}], "topics":[{"title","target_query","why"}], "ideas":[{"title","channel","why","needs"}]}`
 - `link-candidates.txt`: one URL per line, 15 to 40 pages worth checking.

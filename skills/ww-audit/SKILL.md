@@ -27,6 +27,7 @@ Every task belongs to one layer: 1 access (can search read and show it), 2 best 
 Look for a `.white-whale-growth/` folder; `ww_state.py status` if there is one. A `STOP` file means: say why and stop.
 
 - **A wish other than a check** (fix, write, links, maps, AI answers, numbers): go to the skill in the table below.
+- **Asks for ideas** ("what else could we do?"): on an audited site, tell the ideas and the tools from the latest report; anything you add needs its own reason from what was found. Never audited: run the full audit, it ends with them.
 - **Never audited** (no folder, or no `history/audit-*.json`): run the full audit, steps 1 to 8. First say in two sentences what will happen: it reads the whole site and the code, runs the project's tests, studies competitors, changes nothing, and takes from some minutes to an hour for a big site.
 - **Audited before, and the user asks what next or how things stand:** `ww_actions.py list`, `ww_actions.py due`, the latest score in `history/`. Say in a few lines where things stand and propose **one** next step. Do not show a menu.
 - **Audited before, and the user asks for a check or only calls this skill:** run the full audit again; it compares with the last one. If the last audit is less than a week old, give its date and ask first whether to repeat it.
@@ -108,19 +109,23 @@ Write `summary.json`:
  "competitors": [{"name": "", "url": "", "why": ["what they have that this site lacks"]}],
  "actions": [{"title": "", "why": "numbers or evidence", "where": "", "fix": "the exact change: new title, code, section", "effort": "", "status": "ready to do | needs your facts | needs your decision"}],
  "calendar": [{"week": "1", "title": "", "target_query": ""}],
+ "ideas": [{"title": "", "channel": "site | linkedin | video | directories | partners | reviews | other", "why": "what this audit found that points to it", "needs": "facts or a decision from the owner", "effort": ""}],
  "tests": [{"command": "", "result": "passed | failed", "note": ""}]}
 ```
 
 - **At most five actions.** Order: what stops people finding or contacting the business (layer 1 and 4); then what closes the gap to the winners (layers 2 and 3); then the client's own goals and speed and trust. Each names its layer and principle, and is concrete enough to do today.
 - Individual to this business. If something generic does not apply to them, leave it out.
 - The calendar holds only topics they have something real to say about, 4 to 12 weeks, from `market.json`.
+- **Ideas are not actions.** Actions close what is broken or missing now. Ideas are what could be built next to get found and win customers: on the site and off it (LinkedIn, video, directories, partners, reviews). Three to six, from this audit's findings, `market.json` and the owner's goals. Each `why` names what was seen; an idea without one is not shown. No stock advice, no promised result, nothing principles.md forbids (pages for every wording or town, bought links, rewarded reviews).
 - `texts.json` for rule texts that are not in the report language (`to_translate` from step 5): `{"<rule id>": {"title": "", "detail": ""}}`, plain words for an owner.
 
 ## 7. Report
 
 `audit.py report --dir <audit dir> --lang en|de|ru` (labels; other languages use `en` labels with translated texts). It writes `report.md`, `report.html` and the scores, and compares with the last audit.
 
-Tell the user in a few lines: the score and what it is based on, the three things that surprised you, the five actions, what was not checked and what would unlock it. Give the full path of `report.html` and offer to open it. A score of 100 in an area means "no broken rule found", not "perfect".
+The report ends with the ideas and with tools that would fill what was not checked (`../../data/tools.json`; the script picks them by the gaps of this audit).
+
+Tell the user in a few lines: the score and what it is based on, the three things that surprised you, the five actions, the two strongest ideas, what was not checked and which tool would unlock it. Suggest a tool; never install it, sign up or connect it without the owner's yes. A tool that is not in the list: say that we have not checked it. Give the full path of `report.html` and offer to open it. A score of 100 in an area means "no broken rule found", not "perfect".
 
 ## 8. Make it real
 

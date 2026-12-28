@@ -103,6 +103,42 @@ class ScoreTests(Base):
         self.assertIn("+30", self.md())
 
 
+class IdeasAndToolsTests(Base):
+    def test_an_idea_needs_a_reason_and_does_not_change_the_score(self):
+        self.raw()
+        before = self.report()["total"]
+        self.put("summary.json", {"ideas": [{"title": "A price page", "channel": "site", "why": "buyers ask, no page answers"},
+                                            {"title": "Start a podcast"}]})
+        self.assertEqual(self.report()["total"], before)
+        self.assertIn("A price page (website)", self.md())
+        self.assertNotIn("Start a podcast", self.md())
+
+    def test_only_tools_for_real_gaps_are_suggested(self):
+        self.raw()
+        data = json.loads((self.out / "raw.json").read_text(encoding="utf-8"))
+        data["connected"] = {"gsc": True, "ga4": False, "bing": True}
+        self.put("raw.json", data)
+        self.put("findings-browser.json", {"agent": "browser", "pillars_checked": [], "findings": []})
+        self.report("--lang", "ru")
+        text = self.md()
+        self.assertIn("Google Analytics MCP", text)
+        for absent in ("Google Search Console", "Bing Webmaster Tools", "Chrome DevTools MCP", "REA SEO"):
+            self.assertNotIn(absent, text)
+
+    def test_a_third_party_tool_is_marked_as_one(self):
+        self.raw()
+        self.put("summary.json", {"competitors": [{"name": "Rival", "why": []}]})
+        self.report()
+        self.assertIn("Superdesign (Apache-2.0 with extra terms), not by the platform owner, third party", self.md())
+
+    def test_every_listed_tool_is_complete_in_all_report_languages(self):
+        catalog = json.loads((tu.ROOT / "data" / "tools.json").read_text(encoding="utf-8"))
+        for tool in catalog["tools"]:
+            self.assertTrue(tool["url"].startswith("https://"), tool["id"])
+            for lang in ("en", "de", "ru"):
+                self.assertEqual(set(tool["text"][lang]), {"gives", "cost", "data"}, "%s %s" % (tool["id"], lang))
+
+
 class ReportTests(Base):
     def test_the_worst_problem_is_listed_first_whatever_its_area(self):
         self.raw([script_finding("tech.canonical.missing", "tech", "P3"), script_finding("legal.imprint.dead", "legal", "P1")])

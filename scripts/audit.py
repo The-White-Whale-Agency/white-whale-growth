@@ -25,6 +25,8 @@ from ww_lib import cli, state as st  # noqa: E402
 import code_scan  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parent
+TOOLS = SCRIPTS.parent / "data" / "tools.json"
+MAX_IDEAS = 8
 PILLARS = ("technical", "code", "speed", "content", "conversion", "visibility", "authority", "trust")
 COST = {"P1": 25, "P2": 10, "P3": 3, "info": 0}
 AREA_PILLAR = {"tech": "technical", "onpage": "content", "content": "content", "cro": "conversion", "tracking": "conversion",
@@ -48,7 +50,11 @@ LABELS = {
     "en": {"title": "Website audit", "overall": "Overall", "of": "areas examined", "area": "Area", "score": "Score", "change": "Change",
            "partial": "partly", "none": "not examined", "actions": "Do these first", "why": "Why", "where": "Where", "fix": "Fix", "effort": "Effort",
            "status": "Status", "rivals": "Who is ahead of you", "found": "What is wrong", "places": "places", "maybe": "Unconfirmed (check before changing)",
-           "data": "Chances in your own data", "calendar": "Content plan", "week": "Week", "query": "Search it should win",
+           "data": "Chances in your own data", "calendar": "Content plan", "ideas": "Ideas for later", "tools": "Tools that would fill the gaps",
+           "needs": "Needed from you", "by": "By", "third": "not by the platform owner, third party", "cost": "Cost", "data_goes": "Your data",
+           "consent": "Nothing is installed or connected without your yes. List checked",
+           "channels": {"site": "website", "linkedin": "LinkedIn", "video": "video", "directories": "directories", "partners": "partners", "reviews": "reviews", "other": "other"},
+           "week": "Week", "query": "Search it should win",
            "tests": "Tests that were run", "checked": "What was examined", "pages": "pages crawled", "files": "source files read", "stack": "technology",
            "missing": "Not checked", "clean": "No broken rule found in the areas examined.",
            "pillars": {"technical": "Indexing and technique", "code": "Code", "speed": "Speed", "content": "Content", "conversion": "Turning visitors into customers",
@@ -57,7 +63,11 @@ LABELS = {
     "de": {"title": "Website-Audit", "overall": "Gesamt", "of": "Bereiche geprüft", "area": "Bereich", "score": "Wert", "change": "Veränderung",
            "partial": "teilweise", "none": "nicht geprüft", "actions": "Das zuerst tun", "why": "Warum", "where": "Wo", "fix": "Lösung", "effort": "Aufwand",
            "status": "Stand", "rivals": "Wer vor Ihnen liegt", "found": "Was nicht stimmt", "places": "Stellen", "maybe": "Unbestätigt (vor Änderungen prüfen)",
-           "data": "Chancen in Ihren eigenen Daten", "calendar": "Themenplan", "week": "Woche", "query": "Suchanfrage",
+           "data": "Chancen in Ihren eigenen Daten", "calendar": "Themenplan", "ideas": "Ideen für später", "tools": "Werkzeuge, die Lücken schließen",
+           "needs": "Von Ihnen nötig", "by": "Von", "third": "nicht vom Plattformbetreiber, Drittanbieter", "cost": "Kosten", "data_goes": "Ihre Daten",
+           "consent": "Ohne Ihr Ja wird nichts installiert oder verbunden. Liste geprüft am",
+           "channels": {"site": "Website", "linkedin": "LinkedIn", "video": "Video", "directories": "Verzeichnisse", "partners": "Partner", "reviews": "Bewertungen", "other": "Sonstiges"},
+           "week": "Woche", "query": "Suchanfrage",
            "tests": "Ausgeführte Tests", "checked": "Was geprüft wurde", "pages": "Seiten gecrawlt", "files": "Quelldateien gelesen", "stack": "Technik",
            "missing": "Nicht geprüft", "clean": "In den geprüften Bereichen wurde keine Regel verletzt.",
            "pillars": {"technical": "Indexierung und Technik", "code": "Code", "speed": "Geschwindigkeit", "content": "Inhalte", "conversion": "Aus Besuchern Kunden machen",
@@ -66,7 +76,11 @@ LABELS = {
     "ru": {"title": "Аудит сайта", "overall": "Общая оценка", "of": "разделов проверено", "area": "Раздел", "score": "Оценка", "change": "Изменение",
            "partial": "частично", "none": "не проверено", "actions": "Сделать в первую очередь", "why": "Почему", "where": "Где", "fix": "Исправление", "effort": "Время",
            "status": "Состояние", "rivals": "Кто вас обгоняет", "found": "Что не так", "places": "мест", "maybe": "Не подтверждено (проверить перед правкой)",
-           "data": "Возможности в ваших данных", "calendar": "План материалов", "week": "Неделя", "query": "Какой запрос должен выиграть",
+           "data": "Возможности в ваших данных", "calendar": "План материалов", "ideas": "Идеи на будущее", "tools": "Инструменты, которые закроют пробелы",
+           "needs": "Нужно от вас", "by": "Автор", "third": "сторонний сервис", "cost": "Стоимость", "data_goes": "Ваши данные",
+           "consent": "Без вашего согласия ничего не устанавливается и не подключается. Список проверен",
+           "channels": {"site": "сайт", "linkedin": "LinkedIn", "video": "видео", "directories": "каталоги", "partners": "партнёры", "reviews": "отзывы", "other": "другое"},
+           "week": "Неделя", "query": "Какой запрос должен выиграть",
            "tests": "Какие тесты запускались", "checked": "Что проверено", "pages": "страниц обойдено", "files": "файлов кода прочитано", "stack": "технологии",
            "missing": "Не проверено", "clean": "В проверенных разделах нарушений не найдено.",
            "pillars": {"technical": "Индексация и техника", "code": "Код", "speed": "Скорость", "content": "Тексты и страницы", "conversion": "Превращение посетителей в клиентов",
@@ -180,7 +194,10 @@ def collect(args: Any) -> Dict[str, Any]:
             if res["ok"]:
                 findings += [f for f in res.get("findings", []) if isinstance(f, dict) and "severity" in f and "area" in f]
 
+    connected = {"gsc": bool(state and st.load_latest_snapshot(state, "gsc")), "ga4": bool(state and st.load_latest_snapshot(state, "ga4")),
+                 "bing": bool(os.environ.get("BING_WEBMASTER_API_KEY"))}
     raw = {"url": args.url, "repo": str(repo) if repo else None, "date": st.today(), "collectors": collectors, "inventory": inventory,
+           "connected": connected,
            "findings": findings, "pages": pages, "opportunities": opportunities}
     st.save_json(out_dir / "raw.json", raw)
     return raw
@@ -333,6 +350,20 @@ def _grouped(findings: List[Dict[str, Any]], texts: Dict[str, Any]) -> Dict[str,
     return out
 
 
+def suggested_tools(folder: Path, raw: Dict[str, Any], summary: Dict[str, Any]) -> Dict[str, Any]:
+    """Tools from data/tools.json that fit a gap this audit really has. The list only names them; nothing is installed."""
+    catalog = json.loads(TOOLS.read_text(encoding="utf-8"))
+    connected = raw.get("connected")
+    gaps = set()
+    if connected is not None:  # an audit measured before this list existed says nothing about connections
+        gaps = {gap for gap, key in (("no_search_data", "gsc"), ("no_analytics", "ga4"), ("no_bing", "bing")) if not connected.get(key)}
+    if raw.get("url") and not (folder / "findings-browser.json").is_file():
+        gaps.add("no_browser_check")
+    if _items(summary, "competitors"):
+        gaps.add("rivals")
+    return {"checked": catalog["checked"], "items": [t for t in catalog["tools"] if t["when"] in gaps]}
+
+
 def view(folder: Path, lang: str) -> Dict[str, Any]:
     """Everything both renderers need, in one place."""
     m = merge(folder)
@@ -363,7 +394,7 @@ def view(folder: Path, lang: str) -> Dict[str, Any]:
     return {"L": L, "site": raw.get("url") or raw.get("repo") or "", "date": raw.get("date", ""), "total": m["total"], "rows": rows,
             "scored": sum(1 for r in rows if r[3] is not None), "previous": prev, "pillars": m["pillars"], "summary": summary,
             "found": _grouped(m["confirmed"], texts), "maybe": _grouped(m["unconfirmed"], texts),
-            "opportunities": raw.get("opportunities", []), "texts": texts, "examined": examined, "missing": missing}
+            "opportunities": raw.get("opportunities", []), "tools": suggested_tools(folder, raw, summary), "lang": lang, "texts": texts, "examined": examined, "missing": missing}
 
 
 def _items(summary: Dict[str, Any], key: str) -> List[Dict[str, Any]]:
@@ -404,6 +435,21 @@ def sections(v: Dict[str, Any]) -> List[Dict[str, Any]]:
     add(L["data"], data)
     add(L["calendar"], [{"title": "%s %s: %s" % (L["week"], c.get("week", "?"), c.get("title", "")),
                          "lines": ["%s: %s" % (L["query"], c["target_query"])] if c.get("target_query") else []} for c in _items(s, "calendar")])
+    ideas = []
+    for x in [i for i in _items(s, "ideas") if i.get("title") and i.get("why")][:MAX_IDEAS]:  # an idea without a reason is a guess
+        channel = L["channels"].get(x.get("channel"))
+        lines = ["%s: %s" % (L[k], x[k]) for k in ("why", "needs", "effort") if x.get(k)]
+        ideas.append({"title": "%s%s" % (x["title"], " (%s)" % channel if channel else ""), "lines": lines})
+    add(L["ideas"], ideas)
+    tools = []
+    for t in v["tools"]["items"]:
+        text = t["text"][v["lang"]]
+        by = t["by"] if t["official"] else "%s, %s" % (t["by"], L["third"])
+        tools.append({"title": t["name"], "url": t["url"], "lines": [text["gives"], "%s: %s" % (L["by"], by),
+                      "%s: %s" % (L["cost"], text["cost"]), "%s: %s" % (L["data_goes"], text["data"])]})
+    if tools:
+        tools.append({"title": "%s: %s" % (L["consent"], v["tools"]["checked"]), "lines": []})
+    add(L["tools"], tools)
     add(L["tests"], [{"title": "%s: %s" % (t.get("command", ""), t.get("result", "")), "lines": [t["note"]] if t.get("note") else []} for t in _items(s, "tests")])
     add(L["checked"], [{"title": x, "lines": []} for x in v["examined"]])
     add(L["missing"], [{"title": x, "lines": []} for x in v["missing"]])
@@ -493,7 +539,6 @@ def cmd_candidates(args: Any) -> int:
 def cmd_report(args: Any) -> int:
     folder = Path(args.dir).resolve()
     v = view(folder, args.lang)
-    v["lang"] = args.lang
     (folder / "report.md").write_text(render_md(v), encoding="utf-8")
     (folder / "report.html").write_text(render_html(v), encoding="utf-8")
     scores = {"date": v["date"], "total": v["total"], "pillars": v["pillars"]}

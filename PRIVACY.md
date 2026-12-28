@@ -1,6 +1,6 @@
 # Privacy Policy: White Whale Growth
 
-Last updated: 22 December 2026
+Last updated: 28 December 2026
 
 White Whale Growth is a plugin for AI assistants (such as Claude Code or Codex) that runs on your own computer. This policy covers the plugin. It does not cover any website.
 
@@ -49,6 +49,8 @@ Since version 0.4.0 the plugin contains no Google sign-in, no OAuth client and n
 | Websites being analysed (yours, competitors', pages that might mention you) | ordinary page requests from your computer, identified as white-whale-growth |
 | GitHub, only if you set up the weekly run | the project files and the secrets you add there, under your GitHub account |
 
+
+The audit report may name tools made by others that would fill a gap. Naming them sends nothing anywhere. If you install or connect one, its own terms apply.
 
 ## What we never do
 

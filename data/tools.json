@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "checked": "2026-12-28",
+  "tools": [
+    {
+      "id": "search_console", "name": "Google Search Console", "by": "Google", "official": true, "when": "no_search_data",
+      "url": "https://search.google.com/search-console",
+      "text": {
+        "en": {"gives": "which searches show the site and which bring clicks, AI Overviews and AI Mode included", "cost": "free", "data": "read only, through a connector you add or a file you export"},
+        "de": {"gives": "bei welchen Suchanfragen die Website erscheint und welche Klicks bringen, auch in KI-Übersichten und im KI-Modus", "cost": "kostenlos", "data": "nur lesend, über einen Konnektor, den Sie hinzufügen, oder eine exportierte Datei"},
+        "ru": {"gives": "по каким запросам сайт показывают и какие приносят клики, включая ИИ-обзоры и режим ИИ", "cost": "бесплатно", "data": "только чтение: через подключение, которое вы добавите сами, или через выгруженный файл"}
+      }
+    },
+    {
+      "id": "ga4_mcp", "name": "Google Analytics MCP", "by": "Google (Apache-2.0)", "official": true, "when": "no_analytics",
+      "url": "https://github.com/googleanalytics/google-analytics-mcp",
+      "text": {
+        "en": {"gives": "visits, landing pages and enquiries from your own Analytics, asked in plain words", "cost": "free; needs your own Google Cloud project", "data": "runs on your computer and talks to Google"},
+        "de": {"gives": "Besuche, Einstiegsseiten und Anfragen aus Ihrem eigenen Analytics, in normaler Sprache abgefragt", "cost": "kostenlos; braucht ein eigenes Google-Cloud-Projekt", "data": "läuft auf Ihrem Rechner und spricht mit Google"},
+        "ru": {"gives": "визиты, входные страницы и заявки из вашей Analytics, вопросы обычными словами", "cost": "бесплатно; нужен свой проект в Google Cloud", "data": "работает на вашем компьютере и обращается к Google"}
+      }
+    },
+    {
+      "id": "bing_webmaster", "name": "Bing Webmaster Tools", "by": "Microsoft", "official": true, "when": "no_bing",
+      "url": "https://www.bing.com/webmasters",
+      "text": {
+        "en": {"gives": "Bing searches, index state, links to your site and citations in Copilot", "cost": "free; an API key for the scripts", "data": "Microsoft receives your site and page addresses"},
+        "de": {"gives": "Bing-Suchanfragen, Indexstand, Links auf Ihre Website und Zitate in Copilot", "cost": "kostenlos; API-Schlüssel für die Skripte", "data": "Microsoft erhält die Adressen Ihrer Website und Seiten"},
+        "ru": {"gives": "запросы из Bing, состояние индекса, ссылки на сайт и цитирования в Copilot", "cost": "бесплатно; для скриптов нужен API-ключ", "data": "Microsoft получает адреса сайта и страниц"}
+      }
+    },
+    {
+      "id": "chrome_devtools_mcp", "name": "Chrome DevTools MCP", "by": "Google Chrome DevTools", "official": true, "when": "no_browser_check",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "text": {
+        "en": {"gives": "lets the assistant open the site like a visitor, on a phone and a desktop, and measure speed", "cost": "free, open source", "data": "runs a browser on your computer; see its own notes on usage statistics"},
+        "de": {"gives": "der Assistent öffnet die Website wie ein Besucher, am Handy und am Rechner, und misst die Geschwindigkeit", "cost": "kostenlos, Open Source", "data": "steuert einen Browser auf Ihrem Rechner; Hinweise zu Nutzungsstatistiken siehe dort"},
+        "ru": {"gives": "ассистент открывает сайт как посетитель, с телефона и компьютера, и измеряет скорость", "cost": "бесплатно, открытый код", "data": "управляет браузером на вашем компьютере; про статистику использования смотрите у авторов"}
+      }
+    },
+    {
+      "id": "treg_rea_seo", "name": "REA SEO (treg)", "by": "Superdesign (Apache-2.0 with extra terms)", "official": false, "when": "rivals",
+      "url": "https://github.com/superdesigndev/treg/blob/main/skills/rea-seo/SKILL.md",
+      "text": {
+        "en": {"gives": "estimates which searches and pages bring a competitor its visitors, and which sources AI answers quote. Not tried by us yet; it starts with the US, so set your country", "cost": "paid per call, with a free allowance", "data": "requests go through treg's servers; its installer sends anonymous usage statistics unless switched off"},
+        "de": {"gives": "schätzt, welche Suchanfragen und Seiten einem Mitbewerber Besucher bringen und welche Quellen KI-Antworten zitieren. Von uns noch nicht erprobt; Vorgabe ist die USA, also das Land einstellen", "cost": "Abrechnung pro Abfrage, mit Freikontingent", "data": "Anfragen laufen über die Server von treg; der Installer sendet anonyme Nutzungsstatistik, sofern nicht abgeschaltet"},
+        "ru": {"gives": "оценивает, какие запросы и страницы приносят конкуренту посетителей и какие источники цитируют ИИ-ответы. Мы его ещё не пробовали; по умолчанию смотрит США, страну нужно указать", "cost": "оплата за каждый запрос, есть бесплатный лимит", "data": "запросы идут через серверы treg; установщик отправляет анонимную статистику, если это не отключить"}
+      }
+    }
+  ]
+}

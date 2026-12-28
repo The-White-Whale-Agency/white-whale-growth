@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 (2026-12-28)
+
+- **Ideas for later:** the report now says what could be built next, on the site and off it (LinkedIn, video, directories, partners, reviews). An idea without a reason from the audit is not shown, and ideas do not change the score.
+- **Tools that would fill the gaps:** where something was not checked, the report names a tool for it, with its author, cost and where your data goes (`data/tools.json`). Nothing is installed or connected without your yes. Tools made by others are credited and linked, not copied.
+
 ## 0.6.1 (2026-12-22)
 
 - **Links to other sites** (principle P31): when to link out, how to mark paid and visitor links, and that no ranking gain is promised for it.

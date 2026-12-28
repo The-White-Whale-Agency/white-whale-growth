@@ -2,6 +2,8 @@
 
 The plugin works alone. When one of these is installed, it does a step better; otherwise the plugin's own script does it. Third-party text is not copied.
 
+**Tools the report suggests** are listed in `../data/tools.json`: each with its author, cost, where the data goes, the gap it fills and the date the list was checked. Before adding one: read its licence and terms, find who runs it and where the data goes, and leave out unofficial or announced-to-close endpoints (such as the Search Console MCP server Google said it will take down, 2026-12-24). Name the author; link the tool, do not copy it.
+
 | Step | If available | Otherwise |
 |---|---|---|
 | Manual SERP, map-pack and AI observations | a browser tool (chrome-devtools MCP, Claude in Chrome) with geolocation set to the town | the operator's browser, procedure in `skills/ww-audit/references/method.md` |

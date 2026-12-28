@@ -127,6 +127,13 @@ Asking an assistant "what should I improve?" gets an opinion about what it happe
 4. **Doubts itself.** A skeptic tries to disprove every claim. What cannot be confirmed is shown separately and does not count.
 5. **Scores and decides.** Eight areas, each with arithmetic you can follow, five actions, a content plan, and a plain list of what was **not** checked. As `report.html` and `report.md`. The next audit shows what changed.
 
+## Ideas and tools
+
+The report does not stop at what is broken.
+
+- **Ideas for later:** what you could build next, on the site and off it, each with the reason the audit found for it.
+- **Tools that would fill the gaps:** what to connect where something could not be checked, with its author, cost and where your data goes. Some are made by others, and we say so. Nothing is installed without your yes. The list: [`data/tools.json`](data/tools.json).
+
 ## What it will not do
 
 - Publish, merge or send anything you have not seen and approved.
@@ -174,11 +181,13 @@ Your project gets a folder `.white-whale-growth/` with business facts, the actio
 
 ## Status
 
-Version 0.6.1 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 212 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
+Version 0.7.0 (before 0.5.0 the plugin was called twwa-growth; if you installed that one, remove it and install again). Scripts are covered by 216 unit tests (no network). The knowledge base is checked against Google's documents once a month. The instructions the model follows have been checked for broken commands but tried on one real website (without its source code), not yet on many real projects: treat the first results with care and report what goes wrong. Provider adapters and the Business Profile connector are built from vendor documentation and not all verified with a live call. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Credits
 
 The link-building tactics in `ww-backlinks` draw on the `link-building` skill in Corey Haines' [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). Other checks restate ideas from [claude-seo](https://github.com/AgriciDaniel/claude-seo) (MIT), the `seo-growth` skill by AI Builder Club (MIT), [marketing-skills](https://github.com/kostja94/marketing-skills) (MIT), `unslop` (CC BY 4.0) and `unlazy` (MIT). None copied.
+
+Tools the report may suggest belong to their authors: Google (Search Console, Analytics MCP, Chrome DevTools MCP), Microsoft (Bing Webmaster Tools) and Superdesign ([treg](https://github.com/superdesigndev/treg), REA SEO). They are linked, not included.
 
 ## Third-party services
 
