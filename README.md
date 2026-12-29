@@ -2,7 +2,9 @@
 
 ![How White Whale Growth works: your website is measured, four reviewers look at it, a skeptic tries to disprove them, you get a report and decide, the result is measured again](assets/how-it-works.gif)
 
-**A plugin for AI coding assistants that gets a website found and turns visitors into customers.** It works in Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Google Antigravity and Grok Build. For any business: local, online shop, software, content site. Existing sites and new ones.
+**A plugin for AI coding assistants that gets a website found and turns visitors into customers.** It works in Claude Code, Codex and the ChatGPT desktop app, GitHub Copilot, Google Antigravity and Grok Build. For any kind of website: local, online shop, software, content site. Existing sites and new ones.
+
+**Commercial use is not allowed** without our written permission: that includes a company checking its own website. Free to try and study for yourself. [What the licence allows](#license)
 
 [Русская версия](README.ru.md)
 
