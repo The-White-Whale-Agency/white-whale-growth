@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 (2026-12-29)
+
+- **How the winners build** (`rivals.py`, free): sections competitors have and you lack, what they changed in the last year, and how their strong pages differ from their other pages. A difference is called a pattern only from 30 pages on. The idea comes from REA SEO by Superdesign; the code is ours.
+- The market reviewer sorts the pages AI answers quote by kind and marks lists whose author ranks their own product first.
+- **New licence: PolyForm Strict 1.0.0** instead of MIT. Free to try and study for yourself; commercial use needs our permission. Versions up to 0.7.0 stay under MIT.
+
 ## 0.7.0 (2026-12-28)
 
 - **Ideas for later:** the report now says what could be built next, on the site and off it (LinkedIn, video, directories, partners, reviews). An idea without a reason from the audit is not shown, and ideas do not change the score.

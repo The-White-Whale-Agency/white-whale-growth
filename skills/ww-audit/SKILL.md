@@ -96,6 +96,21 @@ This audit is built on the plugin's agents; running it is the request to use the
 
 The agent files are in `../../agents/` (`ww-audit-code.md`, `ww-audit-browser.md`, `ww-audit-content.md`, `ww-audit-market.md`). Your tool has helpers but not these named ones: start a general helper per role and give it that file as its instructions. No helpers at all: do the four roles yourself one after another with those files as your instructions, and say so in the report. Tool names inside them are Claude Code's; use your tool's equivalents.
 
+**When the market specialist is done**, look at how the winners build (free, reads only sitemaps and pages):
+
+```
+rivals.py study --rival <competitor> [--rival <competitor>] --own <url> --strong <audit dir>/strong-pages.txt --out <audit dir>
+```
+
+`rivals.json` shows which sections each rival has and we lack, where they changed something in the last year, and the outline, opening and features of their strong pages next to their other pages. Three strongest competitors at most. How to read it:
+
+- `enough: false`: too few pages. Describe single pages, never write "the winners all do X". More pages: `--pages 20`.
+- `pattern: true` is a difference, not a cause. If strong and other pages are built alike, the topic makes the difference, not the layout: say that.
+- A section we lack is a question ("would a buyer of ours need this?"), not an order. A large section made from one template is a warning, not a model (P20).
+- Rivals' visitors and keywords stay "not checked".
+
+Use it in step 6: in `competitors.why`, the actions and the ideas.
+
 ## 5. Let the skeptic attack
 
 `audit.py candidates --dir <audit dir> --json`, then agent `white-whale-growth:ww-audit-verifier` with that output. It writes `verdicts.json`. Only confirmed findings count; unsure ones are shown as unconfirmed. Do not overrule a rejection without new evidence. Without that agent: follow `../../agents/ww-audit-verifier.md` in a general helper, or yourself in a separate pass that reads the evidence fresh, and then say in the report that the doubting was not independent.
